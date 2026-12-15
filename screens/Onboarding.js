@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { C, F, Button, Card } from '../ui';
 import * as Loc from '../loc';
-import { MADHABS, methodForCountry, madhabForCountry, METHODS } from '../prayer';
+import { methodForCountry, METHODS } from '../prayer';
 import { notifPermission, askExactAlarms, setupChannels } from '../notify';
 
 const Wrap = ({ children, footer }) => {
@@ -18,7 +18,7 @@ const Wrap = ({ children, footer }) => {
     </View>
   );
 };
-const Dots = ({ i, n = 3 }) => (
+const Dots = ({ i, n = 2 }) => (
   <View style={{ flexDirection: 'row', gap: 6, marginBottom: 26 }}>
     {Array.from({ length: n }).map((_, k) => (
       <View key={k} style={{ height: 6, width: k === i ? 22 : 6, borderRadius: 3, backgroundColor: k <= i ? C.primary : C.line }} />
@@ -100,11 +100,10 @@ function useLocationStep({ onDone, onCity }) {
 export default function Onboarding({ s, update }) {
   const [step, setStep] = useState(0);
   const [place, setPlace] = useState(null);
-  const [madhab, setMadhab] = useState(null);
   const [picking, setPicking] = useState(false);
   const [alertsBusy, setAlertsBusy] = useState(false);
   const loc = useLocationStep({
-    onDone: (p) => (setPlace(p), setMadhab(madhabForCountry(p.cc)), setStep(2)),
+    onDone: (p) => (setPlace(p), setStep(3)),
   });
 
   if (picking)
@@ -113,7 +112,7 @@ export default function Onboarding({ s, update }) {
         <H>Choose your city</H>
         <P style={{ marginBottom: 14 }}>Prayer times will be calculated for this place. You can switch to live location later in Settings.</P>
         <View style={{ height: 520 }}>
-          <CityPicker onPick={(p) => (setPlace(p), setMadhab(madhabForCountry(p.cc)), setPicking(false), setStep(2))} onCancel={() => setPicking(false)} />
+          <CityPicker onPick={(p) => (setPlace(p), setPicking(false), setStep(3))} onCancel={() => setPicking(false)} />
         </View>
       </Wrap>
     );
@@ -164,34 +163,6 @@ export default function Onboarding({ s, update }) {
     );
   }
 
-  if (step === 2)
-    return (
-      <Wrap footer={<Button title="Continue" onPress={() => setStep(3)} disabled={!madhab} />}>
-        <Dots i={1} />
-        <H>Your madhab</H>
-        <P>The four schools differ on when Asr begins. Choose the one you follow.</P>
-        <View style={{ marginTop: 18 }}>
-          {MADHABS.map((m) => {
-            const on = madhab === m.key;
-            return (
-              <Pressable key={m.key} onPress={() => setMadhab(m.key)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 16, borderWidth: 1.5, borderColor: on ? C.primary : C.line, backgroundColor: on ? C.primarySoft : C.card, marginBottom: 10 }}>
-                <View style={{ width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: on ? C.primary : C.faint, alignItems: 'center', justifyContent: 'center' }}>{on && <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: C.primary }} />}</View>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ fontFamily: F.s, fontSize: 16, color: C.text }}>{m.label}</Text>
-                  <Text style={{ fontFamily: F.r, fontSize: 13, color: C.sub, marginTop: 2 }}>{m.asr}</Text>
-                </View>
-              </Pressable>
-            );
-          })}
-        </View>
-        {!!place && (
-          <Text style={{ fontFamily: F.r, fontSize: 13, color: C.sub, marginTop: 6, lineHeight: 19 }}>
-            Calculation method for {place.city || 'your area'}: <Text style={{ fontFamily: F.s, color: C.text }}>{METHODS.find((x) => x.key === methodForCountry(place.cc))?.label}</Text>. You can change it in Settings.
-          </Text>
-        )}
-      </Wrap>
-    );
-
   // step 3: alerts
   const finish = async (withAlerts) => {
     setAlertsBusy(true);
@@ -200,7 +171,7 @@ export default function Onboarding({ s, update }) {
       const ok = await notifPermission(true);
       if (ok) await askExactAlarms();
     }
-    update({ onboarded: true, place, madhab, tz: place?.tz && place.source === 'city' ? place.tz : 'auto' });
+    update({ onboarded: true, place, tz: place?.tz && place.source === 'city' ? place.tz : 'auto' });
   };
   return (
     <Wrap
@@ -211,9 +182,17 @@ export default function Onboarding({ s, update }) {
         </>
       }
     >
-      <Dots i={2} />
+      <Dots i={1} />
       <H>Never miss a prayer</H>
       <P>Huda alerts you when each prayer begins, and warns you before Fajr and Asr time runs out. You can change every alert later.</P>
+      {!!place && (
+        <View style={{ marginTop: 16, flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: C.primarySoft, borderRadius: 14, padding: 14 }}>
+          <Feather name="map-pin" size={16} color={C.primary} style={{ marginTop: 2 }} />
+          <Text style={{ flex: 1, fontFamily: F.r, fontSize: 13.5, color: C.text, lineHeight: 19 }}>
+            Times for <Text style={{ fontFamily: F.s }}>{place.city || 'your area'}</Text> follow the method used in your region: {METHODS.find((x) => x.key === methodForCountry(place.cc))?.label}.
+          </Text>
+        </View>
+      )}
       <Card style={{ marginTop: 22, gap: 12 }}>
         {[
           ['bell', 'Adhan alert at every prayer time'],

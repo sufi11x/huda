@@ -102,7 +102,7 @@ export default function Home({ s, cfg, now, push, setTab, update }) {
         })}
       </Card>
       <Text style={{ fontFamily: F.r, fontSize: 12, color: C.faint, textAlign: 'center', marginBottom: 14 }}>
-        {method?.label} · {s.madhab ? s.madhab[0].toUpperCase() + s.madhab.slice(1) : ''} Asr
+        Times for {s.place.city || 'your area'} · {method?.label}
       </Text>
 
       {/* quick actions */}
@@ -123,6 +123,24 @@ export default function Home({ s, cfg, now, push, setTab, update }) {
           Last read: {SURAHS[s.quran.last.s - 1].name} · ayah {s.quran.last.a}
         </Text>
       )}
+
+      {/* learn */}
+      <View style={{ flexDirection: 'row', gap: 10, marginBottom: 12 }}>
+        {[
+          ['droplet', 'Learn Wudu', 'Step by step', 'wudu'],
+          ['user', 'Learn Prayer', 'Every position', 'prayer'],
+        ].map(([icon, title, sub, guide]) => (
+          <Pressable key={guide} onPress={() => push('learn', { guide })} style={({ pressed }) => ({ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.primarySoft, borderRadius: 16, padding: 14, opacity: pressed ? 0.8 : 1 })}>
+            <View style={{ width: 36, height: 36, borderRadius: 11, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}>
+              <Feather name={icon} size={18} color={C.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontFamily: F.s, fontSize: 14, color: C.text }}>{title}</Text>
+              <Text style={{ fontFamily: F.r, fontSize: 12, color: C.sub, marginTop: 1 }}>{sub}</Text>
+            </View>
+          </Pressable>
+        ))}
+      </View>
 
       {/* ayah of the day */}
       {ayah && (

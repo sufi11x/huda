@@ -3,7 +3,7 @@ import { View, Text, Pressable, TextInput, FlatList, Alert, Linking } from 'reac
 import { Feather } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { C, F, NUM, Screen, Card, Label, Row, Toggle, Sheet, Segmented } from '../ui';
-import { MADHABS, METHODS, HIGH_LAT, SALAH, LABEL, methodForCountry, deviceTz, hijri } from '../prayer';
+import { METHODS, HIGH_LAT, SALAH, LABEL, methodForCountry, deviceTz, hijri } from '../prayer';
 import * as Loc from '../loc';
 import { CityPicker } from './Onboarding';
 import { exactAlarmAllowed, askExactAlarms, notifPermission } from '../notify';
@@ -144,12 +144,11 @@ export default function Settings({ s, update, cfg, onBack }) {
 
       <Label>Prayer calculation</Label>
       <Card style={{ paddingVertical: 2 }}>
-        <Row icon="book" title="Madhab (Asr time)" sub={MADHABS.find((m) => m.key === (s.madhab || 'shafii'))?.label} onPress={() => setOpen('madhab')} />
         <Row icon="sliders" title="Calculation method" sub={`${method?.label}${auto ? ' · automatic for your country' : ''}`} onPress={() => setOpen('method')} />
         <Row icon="moon" title="High-latitude rule" sub={HIGH_LAT.find((x) => x.key === (s.highLat || 'auto'))?.label} onPress={() => setOpen('highlat')} last />
       </Card>
       <Text style={{ fontFamily: F.r, fontSize: 12.5, color: C.sub, marginHorizontal: 6, marginBottom: 4, lineHeight: 18 }}>
-        The madhab only changes Asr: Hanafi is later (shadow twice an object's length); Shafi'i, Maliki and Hanbali are earlier (shadow equal to it). Fajr and Isha follow the calculation method.
+        Prayer times follow the method used in your region, including Asr. If your local mosque differs by a few minutes, use Fine-tune below.
       </Text>
 
       <Label>Fine-tune (minutes)</Label>
@@ -224,7 +223,6 @@ export default function Settings({ s, update, cfg, onBack }) {
         <Row icon="tag" title="Version" right={<Text style={{ fontFamily: F.m, color: C.sub }}>{Constants.expoConfig?.version || '1.0.0'}</Text>} last />
       </Card>
 
-      <Choice visible={open === 'madhab'} onClose={() => setOpen(null)} title="Madhab" options={MADHABS.map((m) => ({ key: m.key, label: m.label, note: m.asr }))} value={s.madhab || 'shafii'} onPick={(v) => update({ madhab: v })} />
       <Choice
         visible={open === 'method'}
         onClose={() => setOpen(null)}

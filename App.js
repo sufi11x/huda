@@ -8,7 +8,7 @@ import { AmiriQuran_400Regular } from '@expo-google-fonts/amiri-quran';
 import { Amiri_400Regular, Amiri_700Bold } from '@expo-google-fonts/amiri';
 import { C, F } from './ui';
 import { useSettings } from './store';
-import { methodForCountry, deviceTz } from './prayer';
+import { methodForCountry, madhabForCountry, deviceTz } from './prayer';
 import * as Loc from './loc';
 import { setupChannels, reschedule, registerBackground } from './notify';
 import Onboarding, { LocationGate } from './screens/Onboarding';
@@ -17,6 +17,7 @@ import PrayerScreen from './screens/PrayerScreen';
 import { QuranList, Reader } from './screens/Quran';
 import Qibla from './screens/Qibla';
 import Tasbih from './screens/Tasbih';
+import Learn from './screens/Learn';
 import More from './screens/More';
 import Settings from './screens/Settings';
 
@@ -53,14 +54,14 @@ function Main() {
       lng: s.place.lng,
       tz: s.tz === 'auto' ? deviceTz() : s.tz,
       method: s.method || methodForCountry(s.place.cc),
-      madhab: s.madhab || 'shafii',
+      madhab: madhabForCountry(s.place?.cc),
       highLat: s.highLat,
       adjust: s.adjust,
       hijriAdjust: s.hijriAdjust,
       alerts: s.alerts,
       h24: s.h24,
     };
-  }, [s?.place, s?.tz, s?.method, s?.madhab, s?.highLat, s?.adjust, s?.hijriAdjust, s?.alerts, s?.h24]);
+  }, [s?.place, s?.tz, s?.method, s?.highLat, s?.adjust, s?.hijriAdjust, s?.alerts, s?.h24]);
 
   // ── location: required for GPS users; refreshed on every open and when the app returns
   const checking = useRef(false);
@@ -130,6 +131,7 @@ function Main() {
       top.name === 'reader' ? <Reader key={`${P.n}:${P.start}:${stack.length}`} {...ctx} {...P} /> :
       top.name === 'tasbih' ? <Tasbih {...ctx} onBack={pop} /> :
       top.name === 'settings' ? <Settings {...ctx} onBack={pop} /> :
+      top.name === 'learn' ? <Learn key={P.guide} {...ctx} guide={P.guide} onBack={pop} /> :
       null;
   } else {
     screen =

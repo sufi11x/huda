@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { C, F, NUM, Screen, Card, Label } from '../ui';
-import { timesFor, endOf, hijri, fmtTime, fmtDate, PRAYERS, LABEL, ARABIC, METHODS, MADHABS } from '../prayer';
+import { timesFor, endOf, hijri, fmtTime, fmtDate, PRAYERS, LABEL, ARABIC, METHODS } from '../prayer';
 
 export default function PrayerScreen({ s, cfg, now, push }) {
   const [offset, setOffset] = useState(0);
@@ -13,7 +13,6 @@ export default function PrayerScreen({ s, cfg, now, push }) {
   const h = hijri(day, s.hijriAdjust);
   const f = (d) => fmtTime(d, cfg.tz, s.h24);
   const method = METHODS.find((m) => m.key === cfg.method);
-  const madhab = MADHABS.find((m) => m.key === cfg.madhab);
 
   return (
     <Screen title="Prayer times" sub={`${s.place.city || 'Your location'}${s.place.country ? `, ${s.place.country}` : ''}`}>
@@ -79,7 +78,7 @@ export default function PrayerScreen({ s, cfg, now, push }) {
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: F.s, fontSize: 14.5, color: C.text }}>{method?.label}</Text>
           <Text style={{ fontFamily: F.r, fontSize: 12.5, color: C.sub, marginTop: 2 }}>
-            {madhab?.label} Asr · {cfg.tz.replace(/_/g, ' ')}
+            Follows your region · {cfg.tz.replace(/_/g, ' ')}
           </Text>
         </View>
         <Text style={{ fontFamily: F.s, fontSize: 13, color: C.primary }}>Change</Text>

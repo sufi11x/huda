@@ -7,7 +7,6 @@ export const DEFAULTS = {
   place: null, // { city, country, cc, lat, lng, source: 'gps'|'city', at }
   tz: 'auto', // 'auto' = the phone's time zone, or an IANA zone
   method: null, // null = automatic from country
-  madhab: null, // 'hanafi' | 'shafii' | 'maliki' | 'hanbali'
   highLat: 'auto',
   adjust: {}, // minutes per prayer
   hijriAdjust: 0,

@@ -9,12 +9,8 @@ export const SALAH = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 export const LABEL = { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' };
 export const ARABIC = { fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
 
-export const MADHABS = [
-  { key: 'hanafi', label: 'Hanafi', asr: 'Later Asr (shadow twice the object)' },
-  { key: 'shafii', label: "Shafi'i", asr: 'Earlier Asr (shadow equal to the object)' },
-  { key: 'maliki', label: 'Maliki', asr: 'Earlier Asr (shadow equal to the object)' },
-  { key: 'hanbali', label: 'Hanbali', asr: 'Earlier Asr (shadow equal to the object)' },
-];
+// Asr rule by region (adhan.js names: 'hanafi' = later Asr, 'shafii' = earlier Asr)
+export const ASR_LABEL = { hanafi: 'Later Asr', shafii: 'Earlier Asr' };
 
 export const METHODS = [
   { key: 'MuslimWorldLeague', label: 'Muslim World League', note: 'Fajr 18°, Isha 17° · Europe, Far East, default' },
@@ -42,7 +38,8 @@ const BY_COUNTRY = {
   TR: 'Turkey', AZ: 'Turkey',
 };
 export const methodForCountry = (cc) => BY_COUNTRY[(cc || '').toUpperCase()] || 'MuslimWorldLeague';
-// countries where the Hanafi madhab is most common (a starting suggestion only; the user chooses)
+// Asr follows the region's common practice: later Asr (shadow twice the object) where it is standard
+// (South and Central Asia, Turkey), earlier Asr (shadow equal to the object) everywhere else.
 const HANAFI = ['PK', 'IN', 'BD', 'AF', 'TR', 'AZ', 'UZ', 'TJ', 'KZ', 'KG', 'TM'];
 export const madhabForCountry = (cc) => (HANAFI.includes((cc || '').toUpperCase()) ? 'hanafi' : 'shafii');
 
