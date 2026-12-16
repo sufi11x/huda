@@ -66,24 +66,56 @@ sleep 3; shot home
 tap "Quran"
 tap "Worship"
 tap "Qibla"
-tap "More"
-tap "Today"
-tap "Worship"
-tap "Duas"
-back
+sleep 3
 tap "More"
 tap "Settings"
 tap "Large"
 tap "24-hour clock"
+tap "Morning adhkar"
+back
+tap "Prayer times"
 back
 tap "Hijri calendar"
 back
-tap "Quran"
-tap "Mushaf view"
-back
-tap "Al-Faatiha"
+tap "Zakat and sadaqah"
+tap "Sadaqah log"
 back
 tap "Today"
 tap "Prayed*"
+tap "Other days"
+back
+tap "Worship"
+tap "Trackers"
+back
+tap "99 Names"
+tap "Ar-Rahman"
+back
+back
+tap "Hadith"
+tap "40 Nawawi"
+back
+tap "Duas"
+tap "Travel"
+back
+back
+tap "Now is the time for"
+tap "1 of*"
+tap "1 of*"
+back
+tap "Learn Prayer"
+tap "Start step by step"
+tap "Next step"
+back
+back
+tap "Quran"
+tap "Mushaf view"
+adb shell input swipe 100 900 900 900 300; sleep 2; shot swiped
+alive "mushaf swipe" || exit 0
+back
+tap "Al-Faatiha"
+tap "Tafsir"
+back
+back
+tap "Today"
 echo "finished" >> out/result.txt
 adb logcat -d > out/logcat-all.txt

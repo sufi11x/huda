@@ -280,7 +280,7 @@ export default function Settings({ s, update, cfg, onBack }) {
             ['Adhkar and duas', 'Morning and evening adhkar from the Morning and Evening Adhkar database by Seen Arabic (MIT licence). Duas from the Sunnah as gathered in Hisn al-Muslim; meanings are our own translations.'],
             ['Hadith', 'Arabic text of the Forty Hadith of an-Nawawi and Forty Hadith Qudsi from the Hadith API by Fawaz Ahmed. Hadith of the Day translations are our own.'],
             ['Guides', 'Wudu, prayer, Eid, Umrah and Hajj guides follow narrations in the Sahih collections and the Sunan, keeping to what Muslims agree on. Please learn the details from a trusted scholar.'],
-            ['Privacy', 'Your location, prayer log, reading and sadaqah history stay on your phone. Huda has no account. Ads are served by Google AdMob, which may use your device’s advertising ID; ads never appear on the Quran, duas, adhkar or guides.'],
+            ['Privacy', 'Your location, prayer log, reading and sadaqah history stay on your phone. Huda has no account and sends nothing to any server.'],
           ]}
           keyExtractor={(x) => x[0]}
           renderItem={({ item }) => (

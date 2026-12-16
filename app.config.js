@@ -3,9 +3,7 @@
 // from the build environment; without them Google's test ads are used.
 module.exports = ({ config }) => {
   const run = parseInt(process.env.VERSION_CODE || '0', 10);
-  const plugins = (config.plugins || []).map((p) =>
-    Array.isArray(p) && p[0] === 'react-native-google-mobile-ads' && process.env.ADMOB_APP_ID ? [p[0], { ...p[1], androidAppId: process.env.ADMOB_APP_ID }] : p
-  );
+  const plugins = config.plugins || [];
   return {
     ...config,
     version: process.env.APP_VERSION || config.version,

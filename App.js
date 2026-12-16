@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { View, Text, Pressable, AppState, ActivityIndicator, BackHandler, ToastAndroid, Platform, PanResponder, Dimensions } from 'react-native';
-import Animated, { FadeIn, FadeInRight, FadeInLeft } from 'react-native-reanimated';
+import { Animated, Easing } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -41,6 +42,45 @@ const TABS = [
   { key: 'qibla', label: 'Qibla', icon: 'compass' },
   { key: 'more', label: 'More', icon: 'grid' },
 ];
+
+// Gentle entrance for each screen: a short fade with a small slide. Uses React Native's own
+// Animated on the native thread, so nothing is animated while views are being removed.
+function ScreenFade({ from, children }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(v, { toValue: 1, duration: from ? 220 : 160, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, []);
+  return (
+    <Animated.View style={{ flex: 1, opacity: v, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [from, 0] }) }] }}>
+      {children}
+    </Animated.View>
+  );
+}
+
+// If any screen fails, show a calm message with a way back instead of closing the app.
+class Guard extends React.Component {
+  state = { error: null };
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+  componentDidCatch(error, info) {
+    AsyncStorage.setItem('huda:lastError', JSON.stringify({ at: Date.now(), message: String(error?.message || error), stack: String(info?.componentStack || '').slice(0, 2000) })).catch(() => {});
+  }
+  render() {
+    if (!this.state.error) return this.props.children;
+    return (
+      <View style={{ flex: 1, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center', padding: 28 }}>
+        <Feather name="alert-circle" size={34} color={C.gold} />
+        <Text style={{ fontFamily: F.b, fontSize: 19, color: C.text, marginTop: 12, textAlign: 'center' }}>Something went wrong</Text>
+        <Text style={{ fontFamily: F.r, fontSize: 14, color: C.sub, marginTop: 6, textAlign: 'center', lineHeight: 20 }}>Huda hit a problem on this screen. Your data is safe.</Text>
+        <Text style={{ fontFamily: F.r, fontSize: 11.5, color: C.faint, marginTop: 10, textAlign: 'center' }} numberOfLines={4}>{String(this.state.error?.message || this.state.error)}</Text>
+        <Pressable onPress={() => (this.setState({ error: null }), this.props.onReset?.())} style={{ marginTop: 18, backgroundColor: C.primary, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 14 }}>
+          <Text style={{ fontFamily: F.s, fontSize: 15, color: '#fff' }}>Back to Today</Text>
+        </Pressable>
+      </View>
+    );
+  }
+}
 
 function toast(msg) {
   if (Platform.OS === 'android') ToastAndroid.show(msg, ToastAndroid.SHORT);
@@ -172,7 +212,7 @@ function Main() {
   const top = stack[stack.length - 1];
   canSwipe.current = !!top && top.name !== 'mushaf';
   const viewKey = top ? `s${stack.length}:${top.name}` : `t:${tab}`;
-  const entering = dir.current === 'push' ? FadeInRight.duration(230) : dir.current === 'pop' ? FadeInLeft.duration(190) : FadeIn.duration(170);
+  const enterFrom = dir.current === 'push' ? 24 : dir.current === 'pop' ? -16 : 0;
   let screen;
   if (top) {
     const P = top.params;
@@ -204,9 +244,9 @@ function Main() {
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <View style={{ flex: 1 }} {...(top ? swipe.panHandlers : {})}>
-        <Animated.View key={viewKey} entering={entering} style={{ flex: 1 }}>
-          {screen}
-        </Animated.View>
+        <ScreenFade key={viewKey} from={enterFrom}>
+          <Guard onReset={() => goTab('home')}>{screen}</Guard>
+        </ScreenFade>
       </View>
       {!top && (
         <View style={{ flexDirection: 'row', backgroundColor: C.card, borderTopWidth: 1, borderTopColor: C.line, paddingBottom: insets.bottom + 6, paddingTop: 8 }}>
@@ -233,7 +273,9 @@ export default function App() {
     <SafeAreaProvider>
       <StatusBar style="dark" />
       {fonts ? (
-        <Main />
+        <Guard>
+          <Main />
+        </Guard>
       ) : (
         <View style={{ flex: 1, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}>
           <ActivityIndicator color={C.primary} />
