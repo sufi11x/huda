@@ -3,6 +3,9 @@ name: Device test
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -39,8 +42,10 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash scripts/device-test.sh
-      - uses: actions/upload-artifact@v4
+      - name: Save results to a branch
         if: always()
-        with:
-          name: device-test
-          path: out/
+        run: |
+          mkdir -p out && cd out
+          git init -q && git checkout -q -b results
+          git add -A && git -c user.name=ci -c user.email=ci@example.com commit -qm "device test ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" results:refs/heads/device-test-${{ github.ref_name }}
