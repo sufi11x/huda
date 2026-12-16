@@ -1,0 +1,80 @@
+#!/bin/bash
+# Installs Huda on the emulator, taps through the main screens and records
+# screenshots plus the crash log (logcat). Results go to ./out
+set -x
+mkdir -p out
+APK=android/app/build/outputs/apk/release/app-release.apk
+PKG=app.huda.quran
+adb install -r -g "$APK"
+adb shell pm grant $PKG android.permission.ACCESS_FINE_LOCATION || true
+adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
+adb shell appops set $PKG SCHEDULE_EXACT_ALARM allow || true
+adb emu geo fix 67.0011 24.8607
+adb logcat -c
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1
+sleep 20
+n=0
+shot() { n=$((n+1)); adb exec-out screencap -p > "out/$(printf %02d $n)-$1.png"; }
+alive() {
+  if ! adb shell pidof $PKG >/dev/null; then echo "CRASHED after: $1" | tee -a out/result.txt; adb logcat -d > out/logcat-crash.txt; return 1; fi
+  echo "ok after: $1" >> out/result.txt
+}
+tap() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+  xy=$(python3 - "$1" <<'PY'
+import sys, re, xml.etree.ElementTree as ET
+want = sys.argv[1]
+try:
+    root = ET.parse('/tmp/ui.xml').getroot()
+except Exception:
+    sys.exit(0)
+best = None
+for n in root.iter('node'):
+    t = (n.get('text') or '').strip(); d = (n.get('content-desc') or '').strip()
+    if t == want or d == want or (want.endswith('*') and (t.startswith(want[:-1]) or d.startswith(want[:-1]))):
+        x1, y1, x2, y2 = map(int, re.findall(r'\d+', n.get('bounds')))
+        best = f"{(x1+x2)//2} {(y1+y2)//2}"
+        break
+print(best or '')
+PY
+)
+  if [ -z "$xy" ]; then echo "not found: $1" >> out/result.txt; shot "missing-$(echo $1 | tr -c 'a-zA-Z0-9' _)"; return 0; fi
+  adb shell input tap $xy
+  sleep 3
+  shot "$(echo $1 | tr -c 'a-zA-Z0-9' _)"
+  alive "$1" || exit 0
+}
+back() { adb shell input keyevent 4; sleep 2; shot back; alive "back" || exit 0; }
+
+shot start; alive start || exit 0
+tap "Begin"
+tap "Allow location"
+sleep 8; shot located
+tap "Not now"
+tap "Turn on prayer alerts"
+sleep 3; shot home
+tap "Quran"
+tap "Worship"
+tap "Qibla"
+tap "More"
+tap "Today"
+tap "Worship"
+tap "Duas"
+back
+tap "More"
+tap "Settings"
+tap "Large"
+tap "24-hour clock"
+back
+tap "Hijri calendar"
+back
+tap "Quran"
+tap "Mushaf view"
+back
+tap "Al-Faatiha"
+back
+tap "Today"
+tap "Prayed*"
+echo "finished" >> out/result.txt
+adb logcat -d > out/logcat-all.txt
