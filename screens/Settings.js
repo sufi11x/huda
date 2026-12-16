@@ -214,6 +214,23 @@ export default function Settings({ s, update, cfg, onBack }) {
       </Card>
 
       <Label>Display</Label>
+      <Card>
+        <Text style={{ fontFamily: F.m, fontSize: 15, color: C.text }}>Text size</Text>
+        <Text style={{ fontFamily: F.r, fontSize: 12.5, color: C.sub, marginTop: 2, marginBottom: 10 }}>For duas, adhkar, guides and hadith. The Quran has its own size in the reader.</Text>
+        <Segmented
+          options={[
+            { key: 0.9, label: 'Small' },
+            { key: 1, label: 'Default' },
+            { key: 1.15, label: 'Large' },
+            { key: 1.3, label: 'Largest' },
+          ]}
+          value={s.textScale || 1}
+          onChange={(v) => update({ textScale: v })}
+        />
+        <Text style={{ fontFamily: F.r, fontSize: 15 * (s.textScale || 1), color: C.text, marginTop: 12, lineHeight: 22 * (s.textScale || 1) }}>
+          “Whoever believes in Allah and the Last Day, let him speak good or remain silent.”
+        </Text>
+      </Card>
       <Card style={{ paddingVertical: 2 }}>
         <Row icon="clock" title="24-hour clock" right={<Toggle value={s.h24} onChange={(v) => update({ h24: v })} />} />
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 10, gap: 12 }}>

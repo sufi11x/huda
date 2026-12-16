@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, Pressable, TextInput, Share } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { C, F, Screen, Card, Label } from '../ui';
+import { C, F, Screen, Card, Label, fs } from '../ui';
 import { DUA_GROUPS } from '../data/duas';
 
 export function DuaCard({ d }) {
@@ -19,9 +19,9 @@ export function DuaCard({ d }) {
           <Feather name="share-2" size={16} color={C.faint} />
         </Pressable>
       </View>
-      <Text style={{ fontFamily: F.q, fontSize: 23, lineHeight: 50, color: C.text, textAlign: 'right', writingDirection: 'rtl' }}>{d.ar}</Text>
-      <Text style={{ fontFamily: F.m, fontStyle: 'italic', fontSize: 14, lineHeight: 21, color: C.primary, marginTop: 8 }}>{d.tr}</Text>
-      <Text style={{ fontFamily: F.r, fontSize: 14.5, lineHeight: 22, color: C.sub, marginTop: 8 }}>{d.en}</Text>
+      <Text style={{ fontFamily: F.q, fontSize: fs(23), lineHeight: fs(50), color: C.text, textAlign: 'right', writingDirection: 'rtl' }}>{d.ar}</Text>
+      <Text style={{ fontFamily: F.m, fontStyle: 'italic', fontSize: fs(14), lineHeight: fs(21), color: C.primary, marginTop: 8 }}>{d.tr}</Text>
+      <Text style={{ fontFamily: F.r, fontSize: fs(14.5), lineHeight: fs(22), color: C.sub, marginTop: 8 }}>{d.en}</Text>
       {!!d.note && (
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, backgroundColor: C.card2, borderRadius: 10, padding: 10 }}>
           <Feather name="info" size={14} color={C.gold} style={{ marginTop: 2 }} />

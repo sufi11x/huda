@@ -3,7 +3,7 @@ import { View, Text, Pressable, ScrollView } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
-import { C, F, NUM, Screen, Card, Label, Button } from '../ui';
+import { C, F, NUM, Screen, Card, Label, Button, fs } from '../ui';
 import { GUIDES } from '../data/learn';
 
 const POSTURE_ICON = { Standing: 'arrow-up', Bowing: 'corner-right-down', Prostrating: 'corner-left-down', Sitting: 'pause' };
@@ -21,9 +21,9 @@ function Chip({ icon, text, gold }) {
 function Recite({ arabic, translit, meaning, source }) {
   return (
     <View style={{ backgroundColor: C.card2, borderRadius: 16, padding: 16, marginTop: 14 }}>
-      <Text style={{ fontFamily: F.q, fontSize: 24, lineHeight: 52, color: C.text, textAlign: 'right', writingDirection: 'rtl' }}>{arabic}</Text>
-      {!!translit && <Text style={{ fontFamily: F.m, fontStyle: 'italic', fontSize: 14.5, lineHeight: 22, color: C.primary, marginTop: 10 }}>{translit}</Text>}
-      {!!meaning && <Text style={{ fontFamily: F.r, fontSize: 14.5, lineHeight: 22, color: C.sub, marginTop: 8 }}>{meaning}</Text>}
+      <Text style={{ fontFamily: F.q, fontSize: fs(24), lineHeight: fs(52), color: C.text, textAlign: 'right', writingDirection: 'rtl' }}>{arabic}</Text>
+      {!!translit && <Text style={{ fontFamily: F.m, fontStyle: 'italic', fontSize: fs(14.5), lineHeight: fs(22), color: C.primary, marginTop: 10 }}>{translit}</Text>}
+      {!!meaning && <Text style={{ fontFamily: F.r, fontSize: fs(14.5), lineHeight: fs(22), color: C.sub, marginTop: 8 }}>{meaning}</Text>}
       {!!source && <Text style={{ fontFamily: F.r, fontSize: 12, color: C.faint, marginTop: 8 }}>{source}</Text>}
     </View>
   );
@@ -32,7 +32,7 @@ function Recite({ arabic, translit, meaning, source }) {
 function StepBody({ st }) {
   return (
     <>
-      <Text style={{ fontFamily: F.r, fontSize: 16, lineHeight: 25, color: C.text }}>{st.body}</Text>
+      <Text style={{ fontFamily: F.r, fontSize: fs(16), lineHeight: fs(25), color: C.text }}>{st.body}</Text>
       {!!st.arabic && <Recite arabic={st.arabic} translit={st.translit} meaning={st.meaning} />}
       {!!st.after && <Text style={{ fontFamily: F.m, fontSize: 15, color: C.text, marginTop: 12 }}>{st.after}</Text>}
       {!!st.extra && (

@@ -6,7 +6,7 @@ import { C, F, NUM, Screen, Card, Label, Segmented, Button, Toggle } from '../ui
 import { SALAH, LABEL, ARABIC, timesFor } from '../prayer';
 import { SURAHS } from '../quran';
 import { addDays, trimLog } from '../store';
-import { STATUS, prayedCount, prayerStreak, lastDays, monthStats, readStreak, khatmStatus, todayKey } from '../habits';
+import { prayerPatch, STATUS, prayedCount, prayerStreak, lastDays, monthStats, readStreak, khatmStatus, todayKey } from '../habits';
 import { globalIndex } from '../quran';
 import { AdBanner } from '../ads';
 
@@ -39,17 +39,7 @@ function Prayers({ s, update, cfg }) {
 
   const set = (k, v) => {
     Haptics.selectionAsync().catch(() => {});
-    update((x) => {
-      const cur = x.prayed?.[day]?.[k];
-      const next = cur === v ? undefined : v;
-      const dayLog = { ...(x.prayed?.[day] || {}) };
-      if (next) dayLog[k] = next;
-      else delete dayLog[k];
-      const qada = { ...x.qada };
-      if (cur === 'missed' && next !== 'missed') qada[k] = Math.max(0, (qada[k] || 0) - 1);
-      if (next === 'missed' && cur !== 'missed') qada[k] = (qada[k] || 0) + 1;
-      return { prayed: trimLog({ ...(x.prayed || {}), [day]: dayLog }), qada };
-    });
+    update((x) => prayerPatch(x, day, k, v));
   };
   const week = lastDays(today, 7);
   const streak = prayerStreak(s.prayed, today);

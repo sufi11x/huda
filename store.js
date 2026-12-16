@@ -32,6 +32,10 @@ export const DEFAULTS = {
   goals: { list: ['prayers', 'morning', 'evening', 'quran'], quranAyahs: 20 },
   goalLog: {}, // { date: { custom: true } }
   sadaqah: [], // [{ at, amount, note }]
+  hints: {}, // one-time tips already closed
+  textScale: 1,
+  mushafTheme: 'cream',
+  adhkarView: 'focus',
   zakat: {},
 };
 

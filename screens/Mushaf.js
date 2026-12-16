@@ -5,7 +5,14 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, FlatList, ScrollView, ActivityIndicator, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { C, F, NUM } from '../ui';
+import { C, F, NUM, Hint } from '../ui';
+
+const THEMES = {
+  white: { label: 'White', bg: '#FFFFFF', page: '#FFFFFF', border: '#E6E1D6', text: '#1C2925', sub: '#5E6A66' },
+  cream: { label: 'Cream', bg: '#F6F4EE', page: '#FFFDF7', border: '#E3D5B4', text: '#1C2925', sub: '#5E6A66' },
+  sepia: { label: 'Sepia', bg: '#EADFC8', page: '#F4E9D2', border: '#D3BD8E', text: '#3A2E20', sub: '#6E5E48' },
+};
+const ORDER = ['cream', 'white', 'sepia'];
 import { SURAHS, JUZ, surah, pageAyahs, TOTAL_PAGES, BISMILLAH, showBismillah, arabicNumber, globalIndex } from '../quran';
 import { dayKey, trimLog } from '../store';
 
@@ -19,7 +26,7 @@ const juzOfPage = (p) => {
   return j;
 };
 
-function Page({ p, width, size, onOpen }) {
+function Page({ p, width, size, onOpen, th, onTap }) {
   const [blocks, setBlocks] = useState(null);
   useEffect(() => {
     let live = true;
@@ -52,11 +59,11 @@ function Page({ p, width, size, onOpen }) {
   return (
     <View style={{ width, flex: 1 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 8 }}>
-        <Text style={{ fontFamily: F.m, fontSize: 12.5, color: C.sub }}>Juz {juzOfPage(p)}</Text>
-        <Text style={{ fontFamily: F.a, fontSize: 15, color: C.sub }}>{SURAHS[first.s - 1].ar.replace('سُوْرَةُ ', '')}</Text>
+        <Text style={{ fontFamily: F.m, fontSize: 12.5, color: th.sub }}>Juz {juzOfPage(p)}</Text>
+        <Text style={{ fontFamily: F.a, fontSize: 15, color: th.sub }}>{SURAHS[first.s - 1].ar.replace('سُوْرَةُ ', '')}</Text>
       </View>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
-        <View style={{ borderWidth: 1.5, borderColor: '#E3D5B4', borderRadius: 14, backgroundColor: '#FFFDF7', paddingHorizontal: 14, paddingVertical: 12, minHeight: 300 }}>
+        <Pressable onPress={onTap} style={{ borderWidth: 1.5, borderColor: th.border, borderRadius: 14, backgroundColor: th.page, paddingHorizontal: 14, paddingVertical: 12, minHeight: 300 }}>
           {!blocks ? (
             <ActivityIndicator color={C.primary} style={{ marginTop: 60 }} />
           ) : (
@@ -64,12 +71,12 @@ function Page({ p, width, size, onOpen }) {
               b.type === 'head' ? (
                 <View key={`h${b.s}`} style={{ marginVertical: 8 }}>
                   <View style={{ borderWidth: 1, borderColor: C.gold, borderRadius: 10, paddingVertical: 6, alignItems: 'center', backgroundColor: C.goldSoft }}>
-                    <Text style={{ fontFamily: F.ab, fontSize: 20, color: C.text }}>{SURAHS[b.s - 1].ar}</Text>
+                    <Text style={{ fontFamily: F.ab, fontSize: 20, color: th.text }}>{SURAHS[b.s - 1].ar}</Text>
                   </View>
-                  {showBismillah(b.s) && <Text style={{ fontFamily: F.q, fontSize: size, color: C.text, textAlign: 'center', marginTop: 8, lineHeight: size * 1.9 }}>{BISMILLAH}</Text>}
+                  {showBismillah(b.s) && <Text style={{ fontFamily: F.q, fontSize: size, color: th.text, textAlign: 'center', marginTop: 8, lineHeight: size * 1.9 }}>{BISMILLAH}</Text>}
                 </View>
               ) : (
-                <Text key={`t${i}`} style={{ fontFamily: F.q, fontSize: size, lineHeight: size * 2.05, color: C.text, textAlign: 'justify', writingDirection: 'rtl' }}>
+                <Text key={`t${i}`} style={{ fontFamily: F.q, fontSize: size, lineHeight: size * 2.05, color: th.text, textAlign: 'justify', writingDirection: 'rtl' }}>
                   {b.items.map((x) => (
                     <Text key={`${x.s}:${x.a}`} onLongPress={() => onOpen(x.s, x.a)} suppressHighlighting={false}>
                       {x.ar}
@@ -80,8 +87,8 @@ function Page({ p, width, size, onOpen }) {
               )
             )
           )}
-        </View>
-        <Text style={{ textAlign: 'center', fontFamily: F.s, fontSize: 13, color: C.sub, marginTop: 10, ...NUM }}>{p}</Text>
+        </Pressable>
+        <Text style={{ textAlign: 'center', fontFamily: F.s, fontSize: 13, color: th.sub, marginTop: 10, ...NUM }}>{p}</Text>
       </ScrollView>
     </View>
   );
@@ -91,6 +98,9 @@ export default function Mushaf({ s, update, cfg, push, pop, page = 1 }) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [cur, setCur] = useState(page);
+  const [chrome, setChrome] = useState(true);
+  const th = THEMES[s.mushafTheme] || THEMES.cream;
+  const nextTheme = () => update({ mushafTheme: ORDER[(ORDER.indexOf(s.mushafTheme || 'cream') + 1) % ORDER.length] });
   const listRef = useRef(null);
   const size = Math.max(20, Math.min(28, (s.quran.arabicSize || 30) - 6));
   const pages = useMemo(() => Array.from({ length: TOTAL_PAGES }, (_, i) => i + 1), []);
@@ -128,20 +138,30 @@ export default function Mushaf({ s, update, cfg, push, pop, page = 1 }) {
 
   const f = pageAyahs(cur)[0];
   return (
-    <View style={{ flex: 1, backgroundColor: C.bg }}>
+    <View style={{ flex: 1, backgroundColor: th.bg, paddingTop: chrome ? 0 : insets.top }}>
+      {chrome && (
       <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 12, paddingBottom: 6, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Pressable onPress={pop} hitSlop={12} style={{ padding: 6 }}>
           <Feather name="chevron-left" size={24} color={C.text} />
         </Pressable>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: F.b, fontSize: 18, color: C.text }} numberOfLines={1}>{SURAHS[f.s - 1].name}</Text>
-          <Text style={{ fontFamily: F.m, fontSize: 12, color: C.sub }}>Page {cur} of {TOTAL_PAGES} · hold an ayah for translation</Text>
+          <Text style={{ fontFamily: F.b, fontSize: 18, color: th.text }} numberOfLines={1}>{SURAHS[f.s - 1].name}</Text>
+          <Text style={{ fontFamily: F.m, fontSize: 12, color: th.sub }}>Page {cur} of {TOTAL_PAGES}</Text>
         </View>
+        <Pressable onPress={nextTheme} hitSlop={10} style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: th.page, borderWidth: 1, borderColor: th.border }}>
+          <Feather name="droplet" size={15} color={th.sub} />
+        </Pressable>
         <Pressable onPress={() => push('reader', { n: f.s, start: f.a })} hitSlop={10} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: C.primarySoft }}>
           <Feather name="list" size={15} color={C.primary} />
           <Text style={{ fontFamily: F.s, fontSize: 12.5, color: C.primary }}>Translation</Text>
         </Pressable>
       </View>
+      )}
+      {chrome && (
+        <View style={{ paddingHorizontal: 16 }}>
+          <Hint s={s} update={update} id="mushaf" icon="book-open" text="Swipe right for the next page. Hold an ayah for its translation and tafsir. Tap the page to hide the bars, and the drop icon changes the page colour." style={{ marginBottom: 4 }} />
+        </View>
+      )}
       <FlatList
         ref={listRef}
         data={pages}
@@ -157,19 +177,22 @@ export default function Mushaf({ s, update, cfg, push, pop, page = 1 }) {
         showsHorizontalScrollIndicator={false}
         onViewableItemsChanged={onViewable}
         viewabilityConfig={{ itemVisiblePercentThreshold: 60 }}
-        renderItem={({ item }) => <Page p={item} width={width} size={size} onOpen={(n, a) => push('reader', { n, start: a })} />}
+        extraData={th}
+        renderItem={({ item }) => <Page p={item} width={width} size={size} th={th} onTap={() => setChrome((v) => !v)} onOpen={(n, a) => push('reader', { n, start: a })} />}
       />
+      {chrome && (
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 6, paddingBottom: insets.bottom + 10 }}>
         <Pressable onPress={() => go(cur + 1)} disabled={cur >= TOTAL_PAGES} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, opacity: cur >= TOTAL_PAGES ? 0.3 : 1 }}>
           <Feather name="chevron-left" size={18} color={C.primary} />
           <Text style={{ fontFamily: F.s, fontSize: 13.5, color: C.primary }}>Next page</Text>
         </Pressable>
-        <Text style={{ fontFamily: F.r, fontSize: 12, color: C.faint }}>Swipe right for the next page</Text>
+        <Text style={{ fontFamily: F.r, fontSize: 12, color: th.sub }}>Tap the page for full screen</Text>
         <Pressable onPress={() => go(cur - 1)} disabled={cur <= 1} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, opacity: cur <= 1 ? 0.3 : 1 }}>
           <Text style={{ fontFamily: F.s, fontSize: 13.5, color: C.primary }}>Previous</Text>
           <Feather name="chevron-right" size={18} color={C.primary} />
         </Pressable>
       </View>
+      )}
     </View>
   );
 }

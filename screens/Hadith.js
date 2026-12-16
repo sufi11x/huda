@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, Share } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { C, F, NUM, Screen, Card, Label, Segmented } from '../ui';
+import { C, F, NUM, Screen, Card, Label, Segmented, fs } from '../ui';
 import { DAILY_HADITH, NAWAWI_TITLES } from '../data/hadith';
 import NAWAWI from '../data/nawawi.json';
 import QUDSI from '../data/qudsi.json';
@@ -48,7 +48,7 @@ export default function Hadith({ onBack }) {
     return (
       <Screen title={open.book === 'nawawi' ? `Nawawi ${open.i + 1}` : `Hadith Qudsi ${open.i + 1}`} sub={open.book === 'nawawi' ? NAWAWI_TITLES[open.i] : 'Forty Hadith Qudsi'} onBack={() => setOpen(null)}>
         <Card>
-          <Text style={{ fontFamily: F.a, fontSize: 22, lineHeight: 44, color: C.text, textAlign: 'right', writingDirection: 'rtl' }}>{text}</Text>
+          <Text style={{ fontFamily: F.a, fontSize: fs(22), lineHeight: fs(44), color: C.text, textAlign: 'right', writingDirection: 'rtl' }}>{text}</Text>
         </Card>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Pressable disabled={open.i === 0} onPress={() => setOpen({ ...open, i: open.i - 1 })} style={{ flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: 14, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, opacity: open.i === 0 ? 0.4 : 1 }}>
@@ -78,7 +78,7 @@ export default function Hadith({ onBack }) {
         <>
           <Card style={{ backgroundColor: C.primary, borderColor: C.primary, paddingVertical: 22 }}>
             <Text style={{ fontFamily: F.s, fontSize: 12.5, color: 'rgba(255,255,255,0.75)', letterSpacing: 0.5 }}>HADITH OF THE DAY</Text>
-            <Text style={{ fontFamily: F.m, fontSize: 18, lineHeight: 28, color: '#fff', marginTop: 10 }}>“{h}”</Text>
+            <Text style={{ fontFamily: F.m, fontSize: fs(18), lineHeight: fs(28), color: '#fff', marginTop: 10 }}>“{h}”</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 14 }}>
               <Text style={{ flex: 1, fontFamily: F.r, fontSize: 12.5, color: 'rgba(255,255,255,0.8)' }}>{src}</Text>
               <Pressable onPress={() => Share.share({ message: `The Prophet ﷺ said: “${h}”\n${src}\n\nShared from Huda` }).catch(() => {})} hitSlop={10}>
@@ -89,7 +89,7 @@ export default function Hadith({ onBack }) {
           <Label>More hadith</Label>
           {DAILY_HADITH.filter(([t]) => t !== h).slice(0, 59).map(([t, s2]) => (
             <Card key={t}>
-              <Text style={{ fontFamily: F.r, fontSize: 15, lineHeight: 23, color: C.text }}>“{t}”</Text>
+              <Text style={{ fontFamily: F.r, fontSize: fs(15), lineHeight: fs(23), color: C.text }}>“{t}”</Text>
               <Text style={{ fontFamily: F.r, fontSize: 12, color: C.faint, marginTop: 6 }}>{s2}</Text>
             </Card>
           ))}

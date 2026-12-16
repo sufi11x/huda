@@ -5,7 +5,7 @@ import { C, F, NUM, Screen, Card, Label } from '../ui';
 import { timesFor, endOf, hijri, fmtTime, fmtDate, PRAYERS, LABEL, ARABIC, METHODS } from '../prayer';
 import { AdBanner } from '../ads';
 
-export default function PrayerScreen({ s, cfg, now, push }) {
+export default function PrayerScreen({ s, cfg, now, push, onBack }) {
   const [offset, setOffset] = useState(0);
   const day = new Date(now.getTime() + offset * 86400000);
   const dayKey = fmtDate(day, cfg.tz, { year: 'numeric', month: 'numeric', day: 'numeric' });
@@ -16,7 +16,7 @@ export default function PrayerScreen({ s, cfg, now, push }) {
   const method = METHODS.find((m) => m.key === cfg.method);
 
   return (
-    <Screen title="Prayer times" sub={`${s.place.city || 'Your location'}${s.place.country ? `, ${s.place.country}` : ''}`}>
+    <Screen onBack={onBack} title="Prayer times" sub={`${s.place.city || 'Your location'}${s.place.country ? `, ${s.place.country}` : ''}`}>
       <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: C.card, borderRadius: 16, borderWidth: 1, borderColor: C.line, padding: 6, marginBottom: 12 }}>
         <Pressable onPress={() => setOffset(offset - 1)} hitSlop={10} style={{ padding: 10 }}>
           <Feather name="chevron-left" size={22} color={C.text} />

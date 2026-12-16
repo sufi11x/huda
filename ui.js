@@ -176,3 +176,22 @@ export const s = StyleSheet.create({
   segOn: { backgroundColor: C.card, ...Platform.select({ android: { elevation: 1 }, default: { shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 4, shadowOffset: { width: 0, height: 1 } } }) },
   segTxt: { fontFamily: F.m, fontSize: 13.5, color: C.sub },
 });
+
+// ── reading text size (Settings → Text size). Screens call fs(16) instead of a fixed 16.
+let SCALE = 1;
+export const setTextScale = (v) => (SCALE = v || 1);
+export const fs = (n) => Math.round(n * SCALE * 10) / 10;
+
+// ── one-time tips: shown until the person closes them
+export function Hint({ s, update, id, text, icon = 'info', style }) {
+  if (!s || s.hints?.[id]) return null;
+  return (
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.goldSoft, borderRadius: 14, paddingVertical: 10, paddingLeft: 12, paddingRight: 8, marginBottom: 12, borderWidth: 1, borderColor: '#EADFC6' }, style]}>
+      <Feather name={icon} size={16} color={C.gold} />
+      <Text style={{ flex: 1, fontFamily: F.m, fontSize: 13, lineHeight: 18, color: C.text }}>{text}</Text>
+      <Pressable onPress={() => update((x) => ({ hints: { ...(x.hints || {}), [id]: true } }))} hitSlop={10} style={{ padding: 4 }}>
+        <Feather name="x" size={16} color={C.sub} />
+      </Pressable>
+    </View>
+  );
+}

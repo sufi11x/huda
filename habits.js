@@ -77,3 +77,19 @@ export function khatmStatus(khatm, last, today) {
 }
 
 export const todayKey = (cfg) => dayKey(new Date(), cfg?.tz);
+
+// Mark a prayer for a day. Choosing the same status again clears it. "Missed" adds to qada.
+export function prayerPatch(x, day, k, v) {
+  const cur = x.prayed?.[day]?.[k];
+  const next = cur === v ? undefined : v;
+  const dayLog = { ...(x.prayed?.[day] || {}) };
+  if (next) dayLog[k] = next;
+  else delete dayLog[k];
+  const qada = { ...x.qada };
+  if (cur === 'missed' && next !== 'missed') qada[k] = Math.max(0, (qada[k] || 0) - 1);
+  if (next === 'missed' && cur !== 'missed') qada[k] = (qada[k] || 0) + 1;
+  const prayed = { ...(x.prayed || {}), [day]: dayLog };
+  const keys = Object.keys(prayed).sort();
+  if (keys.length > 400) keys.slice(0, keys.length - 400).forEach((kk) => delete prayed[kk]);
+  return { prayed, qada };
+}

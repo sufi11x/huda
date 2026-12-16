@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, FlatList, TextInput, ActivityIndicator, Share, Linking } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { C, F, NUM, Screen, Card, Sheet, Segmented, AyahMark, Toggle, Label } from '../ui';
+import { C, F, NUM, Screen, Card, Sheet, Segmented, AyahMark, Toggle, Label, Hint } from '../ui';
 import { SURAHS, JUZ, surah, tafsir, BISMILLAH, showBismillah, arabicNumber, searchSurahs, TRANSLATIONS, pageOf } from '../quran';
 import { dayKey, trimLog } from '../store';
 
@@ -254,6 +254,7 @@ export function Reader({ cfg, n, start = 1, s, update, pop, push }) {
           contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 60 }}
           ListHeaderComponent={
             <View style={{ alignItems: 'center', paddingVertical: 14 }}>
+              <Hint s={s} update={update} id="reader" icon="book-open" text="Tap Tafsir under any ayah for Ibn Kathir. The book icon at the top switches to Mushaf pages." style={{ alignSelf: 'stretch' }} />
               <Text style={{ fontFamily: F.a, fontSize: 28, color: C.primary }}>{meta.ar}</Text>
               {showBismillah(n) && <Text style={{ fontFamily: F.q, fontSize: 26, color: C.text, marginTop: 10 }}>{BISMILLAH}</Text>}
             </View>
