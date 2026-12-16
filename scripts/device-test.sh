@@ -31,6 +31,12 @@ except Exception:
     sys.exit(0)
 best = None
 for n in root.iter('node'):
+    if n.get('class') == 'android.widget.EditText' and not want.startswith('EDIT:'):
+        continue
+    if want.startswith('EDIT:'):
+        if n.get('class') == 'android.widget.EditText':
+            x1, y1, x2, y2 = map(int, re.findall(r'\d+', n.get('bounds'))); best = f"{(x1+x2)//2} {(y1+y2)//2}"; break
+        continue
     t = (n.get('text') or '').strip(); d = (n.get('content-desc') or '').strip()
     if t == want or d == want or (want.endswith('*') and (t.startswith(want[:-1]) or d.startswith(want[:-1]))):
         x1, y1, x2, y2 = map(int, re.findall(r'\d+', n.get('bounds')))
@@ -49,8 +55,11 @@ back() { adb shell input keyevent 4; sleep 2; shot back; alive "back" || exit 0;
 
 shot start; alive start || exit 0
 tap "Begin"
-tap "Allow location"
-sleep 8; shot located
+tap "Choose a city instead"
+tap "EDIT:"
+adb shell input text Karachi; sleep 2
+tap "Karachi*"
+sleep 3; shot city
 tap "Not now"
 tap "Turn on prayer alerts"
 sleep 3; shot home
