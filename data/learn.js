@@ -345,4 +345,261 @@ export const PRAYER = {
   ],
 };
 
-export const GUIDES = { wudu: WUDU, prayer: PRAYER };
+
+export const EID = {
+  key: 'eid',
+  title: 'Eid prayer',
+  arabic: 'صلاة العيد',
+  intro: 'The Eid prayer is two rakahs prayed in the morning of Eid al-Fitr and Eid al-Adha, followed by a sermon. There is no adhan or iqamah for it.',
+  hadith: { text: 'The Prophet ﷺ would go out on the day of Fitr and Adha to the prayer place, and the first thing he began with was the prayer.', source: 'Sahih al-Bukhari 956' },
+  steps: [
+    {
+      title: 'Prepare for Eid',
+      icon: 'sun',
+      body: 'Take a bath (ghusl), wear your best clothes and use perfume (men). On Eid al-Fitr, eat an odd number of dates before leaving. On Eid al-Adha, wait and eat after the prayer, from your sacrifice if you have one.',
+      source: 'Sahih al-Bukhari 953; Jami‘ at-Tirmidhi 542',
+    },
+    {
+      title: 'Give Zakat al-Fitr (Eid al-Fitr)',
+      icon: 'gift',
+      body: 'Before the Eid al-Fitr prayer, give Zakat al-Fitr for yourself and everyone you support: one sa‘ (about 2.5 kg) of the local staple food, given to the poor.',
+      source: 'Sahih al-Bukhari 1503',
+    },
+    {
+      title: 'Say the takbir on the way',
+      icon: 'volume-2',
+      body: 'Go to the prayer place saying the takbir aloud (men), and come back by a different route.',
+      arabic: 'اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، لَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، وَلِلَّهِ الْحَمْدُ',
+      translit: 'Allāhu akbar, Allāhu akbar, lā ilāha illallāh, wallāhu akbar, Allāhu akbar, wa lillāhil-ḥamd',
+      meaning: 'Allah is the Greatest, Allah is the Greatest. There is no god but Allah. Allah is the Greatest, Allah is the Greatest, and to Allah belongs all praise.',
+      source: 'Narrated from Ibn Mas‘ud (Musannaf Ibn Abi Shaybah); different route: Sahih al-Bukhari 986',
+    },
+    {
+      title: 'First rakah: the extra takbirs',
+      posture: 'Standing',
+      icon: 'arrow-up',
+      body: 'Make the intention for the Eid prayer and say the opening “Allahu Akbar”. Then say extra takbirs, raising your hands each time, before the recitation. It is narrated that the Prophet ﷺ said seven takbirs in the first rakah; in some communities three are said. Follow your imam.',
+      source: 'Sunan Abi Dawud 1151; Sunan Ibn Majah 1278',
+    },
+    {
+      title: 'Recitation',
+      posture: 'Standing',
+      icon: 'book-open',
+      body: 'The imam recites Al-Fatiha and a surah aloud. The Prophet ﷺ often recited Surah Al-A‘la in the first rakah and Al-Ghashiyah in the second.',
+      source: 'Sahih Muslim 878',
+    },
+    {
+      title: 'Bow and prostrate',
+      posture: 'Bowing',
+      icon: 'corner-right-down',
+      body: 'Complete the first rakah as in any prayer: bowing, rising, and two prostrations.',
+      source: 'Sahih al-Bukhari 757',
+    },
+    {
+      title: 'Second rakah: the extra takbirs',
+      posture: 'Standing',
+      icon: 'refresh-cw',
+      body: 'Stand up with “Allahu Akbar”, then say the extra takbirs again before the recitation: five is narrated; in some communities three are said, before or after the recitation. Follow your imam. Then complete the prayer with tashahhud and salam.',
+      source: 'Sunan Abi Dawud 1151',
+    },
+    {
+      title: 'Listen to the sermon',
+      icon: 'mic',
+      body: 'After the prayer the imam gives the Eid sermon. Stay and listen if you can.',
+      source: 'Sahih al-Bukhari 957',
+    },
+    {
+      title: 'Greet one another',
+      icon: 'users',
+      body: 'The Companions greeted each other on Eid by saying:',
+      arabic: 'تَقَبَّلَ اللَّهُ مِنَّا وَمِنْكُمْ',
+      translit: 'Taqabbalallāhu minnā wa minkum',
+      meaning: 'May Allah accept from us and from you.',
+      source: 'Reported by Jubayr ibn Nufayr; graded hasan by Ibn Hajar (Fath al-Bari)',
+    },
+  ],
+  extras: [
+    {
+      title: 'Eid al-Adha',
+      icon: 'star',
+      items: [
+        'Those who can afford it sacrifice an animal after the Eid prayer, not before (Sahih al-Bukhari 5545).',
+        'If you intend to sacrifice, do not cut your hair or nails from the start of Dhul Hijjah until you sacrifice (Sahih Muslim 1977).',
+        'Say the takbir often from the start of Dhul Hijjah, and after the prayers until the last day of Tashriq (13th).',
+      ],
+    },
+    {
+      title: 'If you miss the Eid prayer',
+      icon: 'info',
+      items: ['Women, children and everyone are encouraged to attend. If you miss it, many scholars say you may pray two rakahs on your own.'],
+      note: 'Women attending: Sahih al-Bukhari 324',
+    },
+  ],
+};
+
+const TALBIYAH = {
+  arabic: 'لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ',
+  translit: 'Labbayka-llāhumma labbayk, labbayka lā sharīka laka labbayk, innal-ḥamda wan-ni‘mata laka wal-mulk, lā sharīka lak',
+  meaning: 'Here I am, O Allah, here I am. Here I am, You have no partner, here I am. All praise, blessings and sovereignty are Yours. You have no partner.',
+};
+
+export const UMRAH = {
+  key: 'umrah',
+  title: 'Umrah guide',
+  arabic: 'العمرة',
+  intro: 'Umrah has four parts: entering ihram, tawaf around the Kaaba, sa‘i between Safa and Marwah, and shaving or trimming the hair. It takes a few hours.',
+  hadith: { text: 'An Umrah to the next Umrah is an expiation for what is between them.', source: 'Sahih al-Bukhari 1773; Sahih Muslim 1349' },
+  steps: [
+    {
+      title: 'Prepare for ihram',
+      icon: 'droplet',
+      body: 'Before reaching the miqat (the boundary for ihram), take a bath, trim nails and hair if needed, and men may apply perfume to the body. Men wear two plain white sheets, a waist wrap and a shoulder wrap, and sandals that leave the ankles uncovered. Women wear their normal modest clothes, without a face veil or gloves.',
+      source: 'Sahih al-Bukhari 1542, 1838',
+    },
+    {
+      title: 'Enter ihram with the intention',
+      icon: 'heart',
+      body: 'At the miqat, make the intention for Umrah and say “Labbayk ‘umrah” (Here I am for Umrah). Then say the talbiyah often, men aloud, until you start tawaf.',
+      ...TALBIYAH,
+      source: 'Sahih al-Bukhari 1549',
+    },
+    {
+      title: 'Avoid what ihram forbids',
+      icon: 'slash',
+      body: 'While in ihram, do not cut hair or nails, use perfume, hunt, or have marital relations. Men do not cover their heads or wear stitched, fitted clothes. Women do not wear a face veil (niqab) or gloves.',
+      source: 'Sahih al-Bukhari 1838; Quran 2:197, 5:95',
+    },
+    {
+      title: 'Enter the Haram',
+      icon: 'log-in',
+      body: 'Enter Masjid al-Haram with your right foot, saying the dua for entering the masjid.',
+      arabic: 'اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ',
+      translit: 'Allāhummaf-taḥ lī abwāba raḥmatik',
+      meaning: 'O Allah, open for me the doors of Your mercy.',
+      source: 'Sahih Muslim 713',
+    },
+    {
+      title: 'Tawaf: seven circuits',
+      icon: 'rotate-ccw',
+      times: 7,
+      body: 'Start at the Black Stone, facing it, and say “Bismillah, Allahu Akbar”. Touch or kiss it if you can easily; otherwise point to it. Walk around the Kaaba seven times, keeping it on your left. Men uncover the right shoulder during this tawaf and walk briskly in the first three circuits. Make any dua and dhikr you like. Between the Yemeni corner and the Black Stone, say:',
+      arabic: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
+      translit: 'Rabbanā ātinā fid-dunyā ḥasanah, wa fil-ākhirati ḥasanah, wa qinā ‘adhāban-nār',
+      meaning: 'Our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.',
+      source: 'Sahih Muslim 1218; Sunan Abi Dawud 1892',
+    },
+    {
+      title: 'Pray two rakahs and drink Zamzam',
+      icon: 'user',
+      body: 'Cover the right shoulder again. Pray two rakahs behind Maqam Ibrahim if possible, or anywhere in the masjid, reciting Al-Kafirun in the first and Al-Ikhlas in the second. Then drink Zamzam water.',
+      source: 'Sahih Muslim 1218',
+    },
+    {
+      title: 'Sa‘i: begin at Safa',
+      icon: 'arrow-right',
+      body: 'Go to Safa and recite the ayah below. Face the Kaaba, raise your hands, and say three times: “Lā ilāha illallāhu waḥdahū lā sharīka lah, lahul-mulku wa lahul-ḥamdu wa huwa ‘alā kulli shay’in qadīr. Lā ilāha illallāhu waḥdah, anjaza wa‘dah, wa naṣara ‘abdah, wa hazamal-aḥzāba waḥdah”, making dua in between.',
+      arabic: 'إِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَائِرِ اللَّهِ',
+      translit: 'Innaṣ-ṣafā wal-marwata min sha‘ā’irillāh',
+      meaning: 'Indeed, Safa and Marwah are among the symbols of Allah.',
+      source: 'Sahih Muslim 1218; Quran 2:158',
+    },
+    {
+      title: 'Seven laps between Safa and Marwah',
+      icon: 'repeat',
+      times: 7,
+      body: 'Walk from Safa to Marwah: that is one lap. Marwah back to Safa is the second. Men jog between the green lights. At Marwah, do as you did at Safa. Finish the seventh lap at Marwah. Make dua and dhikr throughout.',
+      source: 'Sahih Muslim 1218',
+    },
+    {
+      title: 'Shave or trim the hair',
+      icon: 'scissors',
+      body: 'Men shave the head (best) or trim the hair evenly all over. Women cut about a fingertip’s length from the end of their hair. Your Umrah is now complete and the restrictions of ihram are lifted.',
+      source: 'Sahih al-Bukhari 1727; Sunan Abi Dawud 1985',
+    },
+  ],
+  extras: [
+    {
+      title: 'Good to know',
+      icon: 'info',
+      items: [
+        'Wudu is required for tawaf, but not for sa‘i.',
+        'If you lose count of the circuits, build on the number you are sure of.',
+        'Women who get their period cannot do tawaf until they become pure, but can do everything else.',
+      ],
+      note: 'Sahih al-Bukhari 305, 1650',
+    },
+  ],
+};
+
+export const HAJJ = {
+  key: 'hajj',
+  title: 'Hajj guide',
+  arabic: 'الحج',
+  intro: 'This guide follows Hajj al-Tamattu‘, the most common form for pilgrims from abroad: you first perform Umrah, leave ihram, then enter ihram again for Hajj on the 8th of Dhul Hijjah.',
+  hadith: { text: 'Whoever performs Hajj and does not commit obscenity or wrongdoing returns like the day his mother bore him.', source: 'Sahih al-Bukhari 1521' },
+  steps: [
+    {
+      title: 'Before Hajj: perform Umrah',
+      icon: 'rotate-ccw',
+      body: 'Arrive in Makkah during the months of Hajj and perform Umrah (see the Umrah guide). Then leave ihram and wait until the 8th of Dhul Hijjah.',
+      source: 'Sahih al-Bukhari 1568',
+    },
+    {
+      title: '8th: ihram and Mina',
+      icon: 'map-pin',
+      body: 'On the morning of the 8th (Day of Tarwiyah), enter ihram for Hajj from where you are, saying “Labbayk hajjan”, and recite the talbiyah. Go to Mina and pray Dhuhr, Asr, Maghrib, Isha and Fajr there, each at its time, shortening four-rakah prayers to two.',
+      ...TALBIYAH,
+      source: 'Sahih Muslim 1218',
+    },
+    {
+      title: '9th: the Day of Arafah',
+      icon: 'sun',
+      body: 'After sunrise, go to Arafah. Pray Dhuhr and Asr together, shortened, at Dhuhr time. Then spend the day until sunset in dua, dhikr and Quran, facing the Qibla. This is the heart of Hajj: “Hajj is Arafah.” The best dua on this day:',
+      arabic: 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
+      translit: 'Lā ilāha illallāhu waḥdahū lā sharīka lah, lahul-mulku wa lahul-ḥamdu wa huwa ‘alā kulli shay’in qadīr',
+      meaning: 'There is no god but Allah alone, with no partner. His is the dominion and His is the praise, and He has power over all things.',
+      source: 'Sahih Muslim 1218; Jami‘ at-Tirmidhi 889, 3585',
+    },
+    {
+      title: '9th night: Muzdalifah',
+      icon: 'moon',
+      body: 'After sunset, leave Arafah calmly for Muzdalifah. Pray Maghrib and Isha together there (Isha shortened), then sleep. Pick up small pebbles for the stoning here or in Mina. The weak and women may leave after midnight.',
+      source: 'Sahih Muslim 1218; Sahih al-Bukhari 1676',
+    },
+    {
+      title: '10th: stone, sacrifice, shave',
+      icon: 'target',
+      body: 'Pray Fajr at Muzdalifah and make dua until it is bright, then go to Mina before sunrise. Throw seven small pebbles at Jamrat al-‘Aqabah (the large pillar), saying “Allahu Akbar” with each, and stop the talbiyah. Then offer your sacrifice, and shave or trim your hair. You may now leave ihram except for marital relations.',
+      source: 'Sahih Muslim 1218, 1297; Sahih al-Bukhari 1754',
+    },
+    {
+      title: 'Tawaf al-Ifadah and sa‘i',
+      icon: 'rotate-ccw',
+      body: 'Go to Makkah and perform Tawaf al-Ifadah (seven circuits) and the sa‘i of Hajj. This tawaf is a pillar of Hajj. It can be done on the 10th or the days after. After it, all restrictions of ihram are lifted.',
+      source: 'Sahih Muslim 1218; Quran 22:29',
+    },
+    {
+      title: '11th to 13th: days in Mina',
+      icon: 'repeat',
+      times: 7,
+      body: 'Spend the nights in Mina. Each day after midday, stone the three pillars in order, seven pebbles each with takbir: the small, then the middle, then the large. Stop to make dua after the small and middle ones. You may leave on the 12th before sunset, or stay for the 13th.',
+      source: 'Sahih al-Bukhari 1751; Quran 2:203',
+    },
+    {
+      title: 'Farewell tawaf',
+      icon: 'log-out',
+      body: 'Before leaving Makkah, perform the farewell tawaf (Tawaf al-Wada‘), so that your last act there is at the House. Women on their period are excused from it.',
+      source: 'Sahih Muslim 1327, 1328',
+    },
+  ],
+  extras: [
+    {
+      title: 'The pillars of Hajj',
+      icon: 'layers',
+      items: ['Ihram (the intention)', 'Standing at Arafah', 'Tawaf al-Ifadah', 'Sa‘i between Safa and Marwah'],
+      note: 'Missing a pillar invalidates Hajj. Other duties missed may be made up with a sacrifice. Learn the details from a scholar or your Hajj group before you travel.',
+    },
+  ],
+};
+
+export const GUIDES = { wudu: WUDU, prayer: PRAYER, eid: EID, umrah: UMRAH, hajj: HAJJ };

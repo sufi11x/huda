@@ -22,6 +22,17 @@ export const DEFAULTS = {
   },
   quran: { translation: 1, showTranslation: true, arabicSize: 30, transSize: 16, last: null, bookmarks: [] },
   tasbih: { count: 0, target: 33, total: 0, phrase: 0 },
+  reminders: { morning: true, evening: true, kahf: true, quran: false },
+  // daily logs, keyed by local date 'YYYY-MM-DD'
+  prayed: {}, // { '2026-12-16': { fajr: 'ontime'|'late'|'missed', ... } }
+  qada: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0, witr: 0 },
+  adhkarLog: {}, // { date: { morning: true, evening: true } }
+  readLog: {}, // { date: ayahsRead }
+  khatm: null, // { start: date, days: 30, startIndex: 0 }
+  goals: { list: ['prayers', 'morning', 'evening', 'quran'], quranAyahs: 20 },
+  goalLog: {}, // { date: { custom: true } }
+  sadaqah: [], // [{ at, amount, note }]
+  zakat: {},
 };
 
 const KEY = 'huda:settings';
@@ -33,7 +44,7 @@ export function useSettings() {
     AsyncStorage.getItem(KEY)
       .then((v) => {
         const saved = JSON.parse(v || 'null') || {};
-        setS({ ...DEFAULTS, ...saved, alerts: { ...DEFAULTS.alerts, ...(saved.alerts || {}) }, quran: { ...DEFAULTS.quran, ...(saved.quran || {}) }, tasbih: { ...DEFAULTS.tasbih, ...(saved.tasbih || {}) } });
+        setS({ ...DEFAULTS, ...saved, alerts: { ...DEFAULTS.alerts, ...(saved.alerts || {}) }, quran: { ...DEFAULTS.quran, ...(saved.quran || {}) }, tasbih: { ...DEFAULTS.tasbih, ...(saved.tasbih || {}) }, reminders: { ...DEFAULTS.reminders, ...(saved.reminders || {}) }, qada: { ...DEFAULTS.qada, ...(saved.qada || {}) }, goals: { ...DEFAULTS.goals, ...(saved.goals || {}) } });
       })
       .catch(() => setS({ ...DEFAULTS }))
       .finally(() => (ready.current = true));
@@ -44,3 +55,26 @@ export function useSettings() {
   const update = (patch) => setS((x) => ({ ...x, ...(typeof patch === 'function' ? patch(x) : patch) }));
   return [s, update];
 }
+
+// local calendar date (in the given time zone) as 'YYYY-MM-DD'
+export function dayKey(date = new Date(), tz) {
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
+  } catch (e) {
+    const d = new Date(date);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+}
+export const addDays = (key, n) => {
+  const [y, m, d] = key.split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d + n));
+  return t.toISOString().slice(0, 10);
+};
+// keep only the last `keep` days of a date-keyed log
+export const trimLog = (log, keep = 400) => {
+  const keys = Object.keys(log || {}).sort();
+  if (keys.length <= keep) return log;
+  const out = {};
+  keys.slice(-keep).forEach((k) => (out[k] = log[k]));
+  return out;
+};

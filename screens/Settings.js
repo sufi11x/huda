@@ -7,6 +7,7 @@ import { METHODS, HIGH_LAT, SALAH, LABEL, methodForCountry, deviceTz, hijri } fr
 import * as Loc from '../loc';
 import { CityPicker } from './Onboarding';
 import { exactAlarmAllowed, askExactAlarms, notifPermission } from '../notify';
+import { AdBanner } from '../ads';
 
 function Stepper({ value, onChange, min = -30, max = 30, suffix = '' }) {
   return (
@@ -200,6 +201,18 @@ export default function Settings({ s, update, cfg, onBack }) {
         </View>
       </Card>
 
+      <Label>Reminders</Label>
+      <Card style={{ paddingVertical: 2 }}>
+        {[
+          ['morning', 'sunrise', 'Morning adhkar', '20 minutes after Fajr'],
+          ['evening', 'sunset', 'Evening adhkar', '30 minutes after Asr'],
+          ['quran', 'book-open', 'Daily Quran', '45 minutes after Isha'],
+          ['kahf', 'sun', 'Surah Al-Kahf on Friday', 'Friday morning'],
+        ].map(([k, icon, title, sub], i) => (
+          <Row key={k} icon={icon} title={title} sub={sub} last={i === 3} right={<Toggle value={!!s.reminders?.[k]} onChange={(v) => update({ reminders: { ...s.reminders, [k]: v } })} />} />
+        ))}
+      </Card>
+
       <Label>Display</Label>
       <Card style={{ paddingVertical: 2 }}>
         <Row icon="clock" title="24-hour clock" right={<Toggle value={s.h24} onChange={(v) => update({ h24: v })} />} />
@@ -247,7 +260,10 @@ export default function Settings({ s, update, cfg, onBack }) {
             ['Prayer times', 'Calculated on your phone with the Adhan library (MIT licence), using the standard astronomical methods of each authority.'],
             ['Hijri calendar', 'Umm al-Qura calendar (MIT licensed library). Local moon sighting may differ by a day; adjust it in Settings.'],
             ['Fonts', 'Amiri Quran and Amiri by Khaled Hosny (SIL Open Font Licence). Inter (SIL Open Font Licence).'],
-            ['Privacy', 'Your location, settings and history stay on your phone. Huda has no account and sends nothing to any server.'],
+            ['Adhkar and duas', 'Morning and evening adhkar from the Morning and Evening Adhkar database by Seen Arabic (MIT licence). Duas from the Sunnah as gathered in Hisn al-Muslim; meanings are our own translations.'],
+            ['Hadith', 'Arabic text of the Forty Hadith of an-Nawawi and Forty Hadith Qudsi from the Hadith API by Fawaz Ahmed. Hadith of the Day translations are our own.'],
+            ['Guides', 'Wudu, prayer, Eid, Umrah and Hajj guides follow narrations in the Sahih collections and the Sunan, keeping to what Muslims agree on. Please learn the details from a trusted scholar.'],
+            ['Privacy', 'Your location, prayer log, reading and sadaqah history stay on your phone. Huda has no account. Ads are served by Google AdMob, which may use your device’s advertising ID; ads never appear on the Quran, duas, adhkar or guides.'],
           ]}
           keyExtractor={(x) => x[0]}
           renderItem={({ item }) => (
@@ -258,6 +274,7 @@ export default function Settings({ s, update, cfg, onBack }) {
           )}
         />
       </Sheet>
+      <AdBanner />
     </Screen>
   );
 }

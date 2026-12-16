@@ -15,6 +15,9 @@ jobs:
     env:
       VERSION_CODE: ${{ github.run_number }}
       APP_VERSION: 1.0.${{ github.run_number }}
+      # real AdMob IDs (repository variables); Google test ads are used until they are set
+      ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
+      ADMOB_BANNER_ID: ${{ vars.ADMOB_BANNER_ID }}
     steps:
       - uses: actions/checkout@v4
 

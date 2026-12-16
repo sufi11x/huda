@@ -4,6 +4,9 @@ import { Feather } from '@expo/vector-icons';
 import { C, F, NUM, Screen, Card } from '../ui';
 import { current, hijri, fmtTime, fmtDate, untilText, PRAYERS, LABEL, ARABIC, METHODS } from '../prayer';
 import { surah, SURAHS } from '../quran';
+import { prayedCount, todayKey } from '../habits';
+import { hadithOfDay } from './Hadith';
+import { eventsOn } from '../calendar';
 
 // short, well-known ayahs for "Ayah of the day"
 const DAILY = [
@@ -33,6 +36,19 @@ export default function Home({ s, cfg, now, push, setTab, update }) {
   })();
   const toggleAdhan = (k) => update({ alerts: { ...s.alerts, [k]: { ...s.alerts[k], adhan: !s.alerts[k]?.adhan } } });
   const method = METHODS.find((m) => m.key === cfg.method);
+  const dk = todayKey(cfg);
+  const hd = hadithOfDay(now);
+  const events = eventsOn(now, s.hijriAdjust).filter((e) => e.home);
+  const ad = s.adhkarLog?.[dk] || {};
+  const pc = prayedCount(s.prayed?.[dk]);
+  const read = s.readLog?.[dk] || 0;
+  const goal = s.goals?.quranAyahs || 20;
+  const goals = [
+    { key: 'prayers', title: 'Pray the five prayers', meta: `${pc}/5`, done: pc === 5, go: () => push('tracker') },
+    { key: 'morning', title: 'Morning adhkar', meta: ad.morning ? 'Done' : '', done: !!ad.morning, go: () => push('adhkar', { initial: 'morning' }) },
+    { key: 'evening', title: 'Evening adhkar', meta: ad.evening ? 'Done' : '', done: !!ad.evening, go: () => push('adhkar', { initial: 'evening' }) },
+    { key: 'quran', title: `Read ${goal} ayahs of Quran`, meta: `${Math.min(read, goal)}/${goal}`, done: read >= goal, go: () => (s.quran.last ? push('reader', { n: s.quran.last.s, start: s.quran.last.a }) : setTab('quran')) },
+  ];
 
   return (
     <Screen
@@ -110,6 +126,7 @@ export default function Home({ s, cfg, now, push, setTab, update }) {
         {[
           ['compass', 'Qibla', () => setTab('qibla')],
           ['circle', 'Tasbih', () => push('tasbih')],
+          ['heart', 'Duas', () => push('duas')],
           ['book-open', s.quran.last ? 'Continue' : 'Quran', () => (s.quran.last ? push('reader', { n: s.quran.last.s, start: s.quran.last.a }) : setTab('quran'))],
         ].map(([icon, label, on]) => (
           <Pressable key={label} onPress={on} style={({ pressed }) => ({ flex: 1, backgroundColor: C.card, borderRadius: 16, borderWidth: 1, borderColor: C.line, paddingVertical: 14, alignItems: 'center', gap: 6, opacity: pressed ? 0.8 : 1 })}>
@@ -123,6 +140,39 @@ export default function Home({ s, cfg, now, push, setTab, update }) {
           Last read: {SURAHS[s.quran.last.s - 1].name} · ayah {s.quran.last.a}
         </Text>
       )}
+
+      {/* today in the Islamic calendar */}
+      {events.map((e) => (
+        <Card key={e.title} onPress={() => push('calendar')} style={{ flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: C.goldSoft, borderColor: '#EADFC6' }}>
+          <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}>
+            <Feather name={e.icon || 'star'} size={18} color={C.gold} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontFamily: F.s, fontSize: 14.5, color: C.text }}>{e.title}</Text>
+            <Text style={{ fontFamily: F.r, fontSize: 12.5, color: C.sub, marginTop: 2 }} numberOfLines={2}>{e.short || e.note}</Text>
+          </View>
+        </Card>
+      ))}
+
+      {/* daily goals */}
+      <Card style={{ paddingVertical: 6 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 8 }}>
+          <Text style={{ flex: 1, fontFamily: F.s, fontSize: 12, color: C.sub, letterSpacing: 0.8 }}>TODAY’S GOALS</Text>
+          <Text style={{ fontFamily: F.b, fontSize: 13, color: C.primary, ...NUM }}>
+            {goals.filter((g) => g.done).length}/{goals.length}
+          </Text>
+        </View>
+        {goals.map((g, i) => (
+          <Pressable key={g.key} onPress={g.go} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: C.line, opacity: pressed ? 0.7 : 1 })}>
+            <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: g.done ? 0 : 2, borderColor: C.line, backgroundColor: g.done ? C.primary : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+              {g.done && <Feather name="check" size={15} color="#fff" />}
+            </View>
+            <Text style={{ flex: 1, fontFamily: F.m, fontSize: 15, color: g.done ? C.sub : C.text, textDecorationLine: g.done ? 'line-through' : 'none' }}>{g.title}</Text>
+            <Text style={{ fontFamily: F.s, fontSize: 13, color: g.done ? C.primary : C.faint, ...NUM }}>{g.meta}</Text>
+            <Feather name="chevron-right" size={16} color={C.faint} />
+          </Pressable>
+        ))}
+      </Card>
 
       {/* learn */}
       <View style={{ flexDirection: 'row', gap: 10, marginBottom: 12 }}>
@@ -153,6 +203,13 @@ export default function Home({ s, cfg, now, push, setTab, update }) {
           </Text>
         </Card>
       )}
+
+      {/* hadith of the day */}
+      <Card onPress={() => push('hadith')}>
+        <Text style={{ fontFamily: F.s, fontSize: 12, color: C.primary, letterSpacing: 0.8 }}>HADITH OF THE DAY</Text>
+        <Text style={{ fontFamily: F.m, fontSize: 15.5, color: C.text, lineHeight: 24, marginTop: 8 }}>“{hd[0]}”</Text>
+        <Text style={{ fontFamily: F.r, fontSize: 12.5, color: C.sub, marginTop: 8 }}>{hd[1]}</Text>
+      </Card>
     </Screen>
   );
 }

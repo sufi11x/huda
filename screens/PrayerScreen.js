@@ -3,6 +3,7 @@ import { View, Text, Pressable } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { C, F, NUM, Screen, Card, Label } from '../ui';
 import { timesFor, endOf, hijri, fmtTime, fmtDate, PRAYERS, LABEL, ARABIC, METHODS } from '../prayer';
+import { AdBanner } from '../ads';
 
 export default function PrayerScreen({ s, cfg, now, push }) {
   const [offset, setOffset] = useState(0);
@@ -83,6 +84,7 @@ export default function PrayerScreen({ s, cfg, now, push }) {
         </View>
         <Text style={{ fontFamily: F.s, fontSize: 13, color: C.primary }}>Change</Text>
       </Card>
+      <AdBanner />
     </Screen>
   );
 }

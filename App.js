@@ -11,6 +11,7 @@ import { useSettings } from './store';
 import { methodForCountry, madhabForCountry, deviceTz } from './prayer';
 import * as Loc from './loc';
 import { setupChannels, reschedule, registerBackground } from './notify';
+import * as Notifications from 'expo-notifications';
 import Onboarding, { LocationGate } from './screens/Onboarding';
 import Home from './screens/Home';
 import PrayerScreen from './screens/PrayerScreen';
@@ -18,6 +19,13 @@ import { QuranList, Reader } from './screens/Quran';
 import Qibla from './screens/Qibla';
 import Tasbih from './screens/Tasbih';
 import Learn from './screens/Learn';
+import Adhkar from './screens/Adhkar';
+import Duas from './screens/Duas';
+import Tracker from './screens/Tracker';
+import Names from './screens/Names';
+import Hadith from './screens/Hadith';
+import Calendar from './screens/Calendar';
+import Zakat from './screens/Zakat';
 import More from './screens/More';
 import Settings from './screens/Settings';
 
@@ -59,9 +67,10 @@ function Main() {
       adjust: s.adjust,
       hijriAdjust: s.hijriAdjust,
       alerts: s.alerts,
+      reminders: s.reminders,
       h24: s.h24,
     };
-  }, [s?.place, s?.tz, s?.method, s?.highLat, s?.adjust, s?.hijriAdjust, s?.alerts, s?.h24]);
+  }, [s?.place, s?.tz, s?.method, s?.highLat, s?.adjust, s?.hijriAdjust, s?.alerts, s?.reminders, s?.h24]);
 
   // ── location: required for GPS users; refreshed on every open and when the app returns
   const checking = useRef(false);
@@ -99,6 +108,19 @@ function Main() {
     setupChannels().catch(() => {});
     registerBackground();
   }, []);
+  // tapping a reminder opens the right screen
+  useEffect(() => {
+    if (!s?.onboarded || Platform.OS === 'web') return;
+    const open = (resp) => {
+      const r = resp?.notification?.request?.content?.data?.reminder;
+      if (r === 'morning' || r === 'evening') push('adhkar', { initial: r });
+      else if (r === 'quran') s.quran?.last ? push('reader', { n: s.quran.last.s, start: s.quran.last.a }) : setTab('quran');
+      else if (r === 'kahf') push('reader', { n: 18, start: 1 });
+    };
+    Notifications.getLastNotificationResponseAsync().then((r) => r && Date.now() - (r.notification?.date || 0) < 60000 && open(r)).catch(() => {});
+    const sub = Notifications.addNotificationResponseReceivedListener(open);
+    return () => sub.remove();
+  }, [s?.onboarded]);
   useEffect(() => {
     if (!cfg || !s?.onboarded) return;
     const t = setTimeout(() => reschedule(cfg).catch(() => {}), 600);
@@ -132,6 +154,13 @@ function Main() {
       top.name === 'tasbih' ? <Tasbih {...ctx} onBack={pop} /> :
       top.name === 'settings' ? <Settings {...ctx} onBack={pop} /> :
       top.name === 'learn' ? <Learn key={P.guide} {...ctx} guide={P.guide} onBack={pop} /> :
+      top.name === 'adhkar' ? <Adhkar {...ctx} initial={P.initial} onBack={pop} /> :
+      top.name === 'duas' ? <Duas {...ctx} group={P.group} onBack={pop} /> :
+      top.name === 'tracker' ? <Tracker {...ctx} initial={P.initial} onBack={pop} /> :
+      top.name === 'names' ? <Names {...ctx} onBack={pop} /> :
+      top.name === 'hadith' ? <Hadith {...ctx} onBack={pop} /> :
+      top.name === 'calendar' ? <Calendar {...ctx} onBack={pop} /> :
+      top.name === 'zakat' ? <Zakat {...ctx} onBack={pop} /> :
       null;
   } else {
     screen =

@@ -89,6 +89,14 @@ export function plan(cfg, from = new Date(), days = DAYS_AHEAD) {
         if (warn > at) out.push({ at: warn, channel: 'ending', title: k === 'isha' ? `Midnight in ${endingMin} minutes` : `${LABEL[k]} time ends in ${endingMin} minutes`, body: k === 'isha' ? `The best time for Isha ends at midnight (${fmtTime(ends, cfg.tz)}). Pray it if you haven't yet.` : `If you haven't prayed ${LABEL[k]} yet, there's still time until ${fmtTime(ends, cfg.tz)}.`, data: { prayer: k } });
       }
     }
+    // gentle reminders that follow the prayer times
+    const r = cfg.reminders || {};
+    const rem = (at, title, body, kind) => out.push({ at, channel: 'reminders', title, body, data: { reminder: kind } });
+    if (r.morning) rem(new Date(t.fajr.getTime() + 20 * 60000), 'Morning adhkar', 'Start your day with the remembrance of Allah. It takes about 10 minutes.', 'morning');
+    if (r.evening) rem(new Date(t.asr.getTime() + 30 * 60000), 'Evening adhkar', 'Your evening adhkar are ready. Protect yourself until the morning.', 'evening');
+    if (r.quran) rem(new Date(t.isha.getTime() + 45 * 60000), 'Your Quran for today', 'A few minutes with the Quran before you sleep.', 'quran');
+    const wd = new Intl.DateTimeFormat('en-US', { timeZone: cfg.tz, weekday: 'short' }).format(t.dhuhr);
+    if (r.kahf && wd === 'Fri') rem(new Date(t.sunrise.getTime() + 2 * 3600000), 'Jumu‘ah Mubarak', 'Recite Surah Al-Kahf today, and send many blessings on the Prophet ﷺ.', 'kahf');
   }
   const now = Date.now() + 5000;
   return out.filter((x) => x.at.getTime() > now).sort((x, y) => x.at - y.at);
@@ -100,6 +108,7 @@ export async function reschedule(cfg) {
   busy = true;
   try {
     await AsyncStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+    if (Platform.OS === 'android') require('./widget').refreshWidget(cfg);
     if (!(await notifPermission(false))) return 0;
     const all = await Notifications.getAllScheduledNotificationsAsync();
     await Promise.all(all.filter((n) => n.content?.data?.huda === 'prayer').map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)));

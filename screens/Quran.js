@@ -3,6 +3,7 @@ import { View, Text, Pressable, FlatList, TextInput, ActivityIndicator, Share } 
 import { Feather } from '@expo/vector-icons';
 import { C, F, NUM, Screen, Card, Sheet, Segmented, AyahMark, Toggle, Label } from '../ui';
 import { SURAHS, JUZ, surah, tafsir, BISMILLAH, showBismillah, arabicNumber, searchSurahs, TRANSLATIONS } from '../quran';
+import { dayKey, trimLog } from '../store';
 
 export function QuranList({ s, push }) {
   const [mode, setMode] = useState('surah');
@@ -133,7 +134,7 @@ function TafsirSheet({ open, onClose, n, a }) {
   );
 }
 
-export function Reader({ n, start = 1, s, update, pop, push }) {
+export function Reader({ cfg, n, start = 1, s, update, pop, push }) {
   const meta = SURAHS[n - 1];
   const [ayahs, setAyahs] = useState(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -151,12 +152,34 @@ export function Reader({ n, start = 1, s, update, pop, push }) {
   const marked = (a) => (q.bookmarks || []).some((b) => b.s === n && b.a === a);
   const toggleMark = (a) => setQ({ bookmarks: marked(a) ? q.bookmarks.filter((b) => !(b.s === n && b.a === a)) : [{ s: n, a, at: Date.now() }, ...(q.bookmarks || [])] });
   const lastSeen = useRef(start);
+  // an ayah counts as read once it has been on screen for at least 2 seconds
+  const seenAt = useRef(new Map());
+  const readSet = useRef(new Set());
   const onViewable = useRef(({ viewableItems }) => {
     const first = viewableItems.find((v) => v.isViewable);
     if (first) lastSeen.current = first.index + 1;
+    const nowT = Date.now();
+    const vis = new Set(viewableItems.filter((v) => v.isViewable).map((v) => v.index));
+    for (const [i, t0] of seenAt.current) if (!vis.has(i)) {
+      if (nowT - t0 >= 2000) readSet.current.add(i);
+      seenAt.current.delete(i);
+    }
+    vis.forEach((i) => !seenAt.current.has(i) && seenAt.current.set(i, nowT));
   }).current;
-  // remember position when leaving
-  useEffect(() => () => update((x) => ({ quran: { ...x.quran, last: { s: n, a: lastSeen.current, at: Date.now() } } })), []);
+  // remember position and log today's reading when leaving
+  useEffect(
+    () => () => {
+      const nowT = Date.now();
+      for (const [i, t0] of seenAt.current) if (nowT - t0 >= 2000) readSet.current.add(i);
+      const read = readSet.current.size;
+      const today = dayKey(new Date(), cfg?.tz);
+      update((x) => ({
+        quran: { ...x.quran, last: { s: n, a: lastSeen.current, at: nowT } },
+        readLog: read ? trimLog({ ...(x.readLog || {}), [today]: ((x.readLog || {})[today] || 0) + read }) : x.readLog,
+      }));
+    },
+    []
+  );
 
   return (
     <Screen
