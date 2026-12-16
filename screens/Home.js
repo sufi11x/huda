@@ -3,6 +3,7 @@ import { View, Text, Pressable } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { C, F, NUM, Screen, Card } from '../ui';
 import { current, hijri, fmtTime, fmtDate, untilText, PRAYERS, LABEL, ARABIC, METHODS } from '../prayer';
+import { RamadanCard } from './Ramadan';
 import { surah, SURAHS } from '../quran';
 import { prayedCount, todayKey } from '../habits';
 import { hadithOfDay } from './Hadith';
@@ -93,6 +94,9 @@ export default function Home({ s, cfg, now, push, setTab, update }) {
           )}
         </View>
       </View>
+
+      {/* Ramadan mode: suhoor and iftar countdown */}
+      {h.m === 9 && <RamadanCard info={info} now={now} day={h.d} t={t} />}
 
       {/* today's times */}
       <Card style={{ paddingVertical: 4 }}>

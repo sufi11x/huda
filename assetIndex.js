@@ -231,3 +231,5 @@ export const TAFSIR = {
   113: require('./assets/tafsir/113.qdat'),
   114: require('./assets/tafsir/114.qdat'),
 };
+
+export const SEARCH = require('./assets/quran/search.qdat');

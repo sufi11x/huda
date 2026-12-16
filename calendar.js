@@ -51,7 +51,7 @@ export function eventsOn(date, adjust = 0) {
   // fasts need an intention and suhoor, so mention tomorrow's fast today
   const tmr = addDaysDate(date, 1);
   const next = eventsFor(hijri(tmr, adjust), tmr.getDay())
-    .filter((e) => e.kind === 'fast' || e.kind === 'eid')
+    .filter((e) => e.kind === 'fast' || e.kind === 'eid' || e.title === 'Ramadan begins')
     .filter((e) => !today.some((x) => x.title === e.title))
     .map((e) => ({ ...e, title: `Tomorrow: ${e.title}`, short: e.kind === 'fast' ? 'A Sunnah fast. Make your intention and eat suhoor.' : e.note }));
   return [...today, ...next];

@@ -26,6 +26,8 @@ import Names from './screens/Names';
 import Hadith from './screens/Hadith';
 import Calendar from './screens/Calendar';
 import Zakat from './screens/Zakat';
+import Mushaf from './screens/Mushaf';
+import QuranSearch from './screens/QuranSearch';
 import More from './screens/More';
 import Settings from './screens/Settings';
 
@@ -161,6 +163,8 @@ function Main() {
       top.name === 'hadith' ? <Hadith {...ctx} onBack={pop} /> :
       top.name === 'calendar' ? <Calendar {...ctx} onBack={pop} /> :
       top.name === 'zakat' ? <Zakat {...ctx} onBack={pop} /> :
+      top.name === 'mushaf' ? <Mushaf key={`m${stack.length}`} {...ctx} page={P.page || 1} /> :
+      top.name === 'qsearch' ? <QuranSearch {...ctx} q={P.q} onBack={pop} /> :
       null;
   } else {
     screen =

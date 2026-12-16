@@ -3,7 +3,8 @@
 import { Asset } from 'expo-asset';
 import { File } from 'expo-file-system';
 import { Platform } from 'react-native';
-import { QURAN, TAFSIR } from './assetIndex';
+import { QURAN, TAFSIR, SEARCH } from './assetIndex';
+import PAGES from './data/pages.json';
 import SURAHS from './data/surahs.json';
 import JUZ from './data/juz.json';
 
@@ -75,4 +76,66 @@ export function searchSurahs(q) {
   if (!t) return SURAHS;
   if (/^\d+$/.test(t)) return SURAHS.filter((s) => String(s.n).startsWith(t));
   return SURAHS.filter((s) => s.name.toLowerCase().replace(/[-'\s]/g, '').includes(t) || s.en.toLowerCase().replace(/[-'\s]/g, '').includes(t));
+}
+
+// ── search: English (both translations) and Arabic (without vowel marks)
+const TASH = /[\u0610-\u061A\u064B-\u065F\u06D6-\u06ED\u0640\u08D3-\u08FF\u06E5\u06E6]/g;
+export const normArabic = (t) =>
+  t.replace(/\u0670/g, 'ا').replace(TASH, '').replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/اا/g, 'ا').replace(/\s+/g, ' ').trim();
+let searchData = null;
+export async function loadSearch() {
+  if (!searchData) searchData = JSON.parse(await readAsset(SEARCH));
+  return searchData;
+}
+// → [{ s, a, i, text, field }] up to `limit` results; field 1/2 = translation, 3 = Arabic
+export async function searchAyahs(q, limit = 200) {
+  const data = await loadSearch();
+  const raw = q.trim();
+  if (raw.length < 2) return { results: [], total: 0 };
+  const arabic = /[\u0600-\u06FF]/.test(raw);
+  // alifs are ignored in Arabic search, so spellings like الرحمن / الرحمان both match
+  const needle = arabic ? normArabic(raw).replace(/ا/g, '') : raw.toLowerCase();
+  const words = arabic ? null : needle.split(/\s+/).filter(Boolean);
+  const results = [];
+  let total = 0;
+  for (let i = 0; i < data.length; i++) {
+    const row = data[i];
+    let field = 0;
+    if (arabic) field = row[2].includes(needle) ? 3 : 0;
+    else {
+      for (const f of [0, 1]) {
+        const t = row[f].toLowerCase();
+        if (words.every((w) => t.includes(w))) { field = f + 1; break; }
+      }
+    }
+    if (field) {
+      total++;
+      if (results.length < limit) {
+        const { s, a } = fromGlobal(i);
+        results.push({ s, a, i, field });
+      }
+    }
+  }
+  return { results, total };
+}
+
+// ── Mushaf pages (Madani, 604 pages): PAGES[p-1] = global index of the page's first ayah
+export const TOTAL_PAGES = 604;
+export const pageOf = (s, a) => {
+  const g = globalIndex(s, a);
+  let lo = 0, hi = PAGES.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (PAGES[mid] <= g) lo = mid;
+    else hi = mid - 1;
+  }
+  return lo + 1;
+};
+// → list of { s, a } on page p
+export function pageAyahs(p) {
+  const from = PAGES[p - 1];
+  const to = p < TOTAL_PAGES ? PAGES[p] : TOTAL_AYAHS;
+  const out = [];
+  for (let i = from; i < to; i++) out.push(fromGlobal(i));
+  return out;
 }

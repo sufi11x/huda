@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Pressable, FlatList, TextInput, ActivityIndicator, Share } from 'react-native';
+import { View, Text, Pressable, FlatList, TextInput, ActivityIndicator, Share, Linking } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { C, F, NUM, Screen, Card, Sheet, Segmented, AyahMark, Toggle, Label } from '../ui';
-import { SURAHS, JUZ, surah, tafsir, BISMILLAH, showBismillah, arabicNumber, searchSurahs, TRANSLATIONS } from '../quran';
+import { SURAHS, JUZ, surah, tafsir, BISMILLAH, showBismillah, arabicNumber, searchSurahs, TRANSLATIONS, pageOf } from '../quran';
 import { dayKey, trimLog } from '../store';
 
 export function QuranList({ s, push }) {
@@ -12,7 +12,16 @@ export function QuranList({ s, push }) {
   const last = s.quran.last;
   const marks = s.quran.bookmarks || [];
   return (
-    <Screen title="The Quran" sub="Arabic · Pickthall · Yusuf Ali · Tafsir Ibn Kathir" scroll={false}>
+    <Screen
+      title="The Quran"
+      sub="Arabic · Pickthall · Yusuf Ali · Tafsir Ibn Kathir"
+      scroll={false}
+      right={
+        <Pressable onPress={() => push('qsearch')} hitSlop={10} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' }}>
+          <Feather name="search" size={18} color={C.text} />
+        </Pressable>
+      }
+    >
       <View style={{ paddingHorizontal: 16 }}>
         {!!last && (
           <Card onPress={() => push('reader', { n: last.s, start: last.a })} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.primary, borderColor: C.primary }}>
@@ -26,6 +35,22 @@ export function QuranList({ s, push }) {
             <Feather name="chevron-right" size={20} color="#fff" />
           </Card>
         )}
+        <View style={{ flexDirection: 'row', gap: 10, marginBottom: 12 }}>
+          <Pressable onPress={() => push('mushaf', { page: last ? pageOf(last.s, last.a) : 1 })} style={({ pressed }) => ({ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.goldSoft, borderRadius: 14, padding: 12, opacity: pressed ? 0.8 : 1 })}>
+            <Feather name="book" size={18} color={C.gold} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontFamily: F.s, fontSize: 14, color: C.text }}>Mushaf view</Text>
+              <Text style={{ fontFamily: F.r, fontSize: 12, color: C.sub }}>Page by page, 604 pages</Text>
+            </View>
+          </Pressable>
+          <Pressable onPress={() => push('qsearch')} style={({ pressed }) => ({ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.primarySoft, borderRadius: 14, padding: 12, opacity: pressed ? 0.8 : 1 })}>
+            <Feather name="search" size={18} color={C.primary} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontFamily: F.s, fontSize: 14, color: C.text }}>Search ayahs</Text>
+              <Text style={{ fontFamily: F.r, fontSize: 12, color: C.sub }}>By word or topic</Text>
+            </View>
+          </Pressable>
+        </View>
         <Segmented
           value={mode}
           onChange={setMode}
@@ -45,6 +70,15 @@ export function QuranList({ s, push }) {
       </View>
       {mode === 'surah' && (
         <FlatList
+          ListHeaderComponent={
+            q.trim().length >= 2 && !/^\d+$/.test(q.trim()) ? (
+              <Pressable onPress={() => push('qsearch', { q })} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.line }}>
+                <Feather name="search" size={16} color={C.primary} />
+                <Text style={{ flex: 1, fontFamily: F.s, fontSize: 14.5, color: C.primary }}>Search ayahs for “{q.trim()}”</Text>
+                <Feather name="chevron-right" size={18} color={C.primary} />
+              </Pressable>
+            ) : null
+          }
           data={list}
           keyExtractor={(x) => String(x.n)}
           contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 110 }}
@@ -119,6 +153,14 @@ function TafsirSheet({ open, onClose, n, a }) {
       <Text style={{ fontFamily: F.r, fontSize: 12.5, color: C.sub, marginBottom: 8, lineHeight: 18 }}>
         Original Arabic of Tafsir al-Qur'an al-'Azim by Imam Ibn Kathir (d. 774 AH).{data && data.from !== data.to ? ` This passage explains ayahs ${data.from} to ${data.to} together.` : ''}
       </Text>
+      <Pressable onPress={() => Linking.openURL(`https://quran.com/${n}:${a}/tafsirs/en-tafisr-ibn-kathir`).catch(() => {})} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.primarySoft, borderRadius: 12, padding: 12, marginBottom: 12, opacity: pressed ? 0.8 : 1 })}>
+        <Feather name="globe" size={17} color={C.primary} />
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontFamily: F.s, fontSize: 14, color: C.primary }}>Read in English on Quran.com</Text>
+          <Text style={{ fontFamily: F.r, fontSize: 12, color: C.sub, marginTop: 1 }}>Tafsir Ibn Kathir (abridged) for {n}:{a}</Text>
+        </View>
+        <Feather name="external-link" size={16} color={C.primary} />
+      </Pressable>
       {!data ? (
         <ActivityIndicator color={C.primary} style={{ marginTop: 30 }} />
       ) : (
@@ -188,9 +230,14 @@ export function Reader({ cfg, n, start = 1, s, update, pop, push }) {
       onBack={pop}
       scroll={false}
       right={
-        <Pressable onPress={() => setSettingsOpen(true)} hitSlop={10}>
-          <Feather name="type" size={21} color={C.text} />
-        </Pressable>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+          <Pressable onPress={() => push('mushaf', { page: pageOf(n, lastSeen.current || 1) })} hitSlop={10}>
+            <Feather name="book" size={20} color={C.text} />
+          </Pressable>
+          <Pressable onPress={() => setSettingsOpen(true)} hitSlop={10}>
+            <Feather name="type" size={21} color={C.text} />
+          </Pressable>
+        </View>
       }
     >
       {!ayahs ? (
