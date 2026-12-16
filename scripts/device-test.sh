@@ -61,31 +61,10 @@ adb shell input text Karachi; sleep 2
 tap "Karachi*"
 sleep 3; shot city
 tap "Not now"
-tap "Turn on prayer alerts"
 sleep 3; shot home
-tap "Quran"
-tap "Worship"
-tap "Qibla"
-sleep 3
-tap "More"
-tap "Settings"
-tap "Large"
-tap "24-hour clock"
-tap "Morning adhkar"
-back
-tap "Prayer times"
-back
-tap "Hijri calendar"
-back
-tap "Zakat and sadaqah"
-tap "Sadaqah log"
-back
-tap "Today"
-tap "Prayed*"
-tap "Other days"
-back
 tap "Worship"
 tap "Trackers"
+tap "On time"
 back
 tap "99 Names"
 tap "Ar-Rahman"
@@ -98,24 +77,46 @@ tap "Duas"
 tap "Travel"
 back
 back
-tap "Now is the time for"
+tap "Evening adhkar"
 tap "1 of*"
 tap "1 of*"
 back
 tap "Learn Prayer"
 tap "Start step by step"
 tap "Next step"
+tap "Next step"
 back
+back
+tap "Tasbih"
+tap "Tap to count*"
 back
 tap "Quran"
 tap "Mushaf view"
 adb shell input swipe 100 900 900 900 300; sleep 2; shot swiped
 alive "mushaf swipe" || exit 0
+adb shell input tap 540 1200; sleep 2; shot fullscreen
 back
 tap "Al-Faatiha"
 tap "Tafsir"
 back
 back
+tap "Search ayahs"
+adb shell input text patience; sleep 4; shot search
+alive "search" || exit 0
+back
+tap "More"
+tap "Settings"
+adb shell input swipe 540 1800 540 300 400; sleep 1
+adb shell input swipe 540 1800 540 300 400; sleep 1
+adb shell input swipe 540 1800 540 300 400; sleep 2; shot settings-down
+tap "Large"
+tap "Largest"
+adb shell input swipe 540 1800 540 300 400; sleep 2
+tap "Sources and credits"
+back
+back
 tap "Today"
+tap "Other days"
+back
 echo "finished" >> out/result.txt
 adb logcat -d > out/logcat-all.txt
