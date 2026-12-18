@@ -25,7 +25,7 @@ export default function More({ push, setTab }) {
         <Row icon="settings" title="Settings" sub="Location, alerts, reminders, text size" onPress={() => push('settings')} />
         <Row icon="share-2" iconColor={C.rose} iconBg={C.roseSoft} title="Share Huda" sub="Every person you guide is reward for you" onPress={() => Share.share({ message: `Huda: prayer times, Qibla, Quran with Tafsir, adhkar and duas.\n${PLAY}` }).catch(() => {})} />
         <Row icon="star" iconColor={C.amber} iconBg={C.amberSoft} title="Rate Huda" sub="It helps others find the app" onPress={() => Linking.openURL(PLAY).catch(() => {})} />
-        <Row icon="mail" title="Contact and feedback" sub="heelo1127@gmail.com" onPress={() => Linking.openURL('mailto:heelo1127@gmail.com?subject=Huda%20feedback').catch(() => {})} last />
+        <Row icon="mail" title="Contact and feedback" sub="sufyansadiq2008@gmail.com" onPress={() => Linking.openURL('mailto:sufyansadiq2008@gmail.com?subject=Huda%20feedback').catch(() => {})} last />
       </Card>
       <AdBanner />
     </Screen>

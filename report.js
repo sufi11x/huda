@@ -2,7 +2,7 @@
 import { Linking, Alert } from 'react-native';
 import Constants from 'expo-constants';
 
-export const SUPPORT_EMAIL = 'heelo1127@gmail.com';
+export const SUPPORT_EMAIL = 'sufyansadiq2008@gmail.com';
 
 export function reportMistake(where, ref, text) {
   const v = Constants.expoConfig?.version || '';

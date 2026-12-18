@@ -29,4 +29,4 @@ Huda is a general-audience app and is not directed at children under 13.
 If this policy changes, we will update this page and the date above.
 
 ## Contact
-Questions? Email **heelo1127@gmail.com**.
+Questions? Email **sufyansadiq2008@gmail.com**.
