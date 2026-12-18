@@ -248,8 +248,9 @@ export default function Settings({ s, update, cfg, onBack }) {
           ['evening', 'sunset', 'Evening adhkar', '30 minutes after Asr'],
           ['quran', 'book-open', 'Daily Quran', '45 minutes after Isha'],
           ['kahf', 'sun', 'Surah Al-Kahf on Friday', 'Friday morning'],
+          ['jumuah', 'users', 'Jumu‘ah reminders', '1 hour before Jumu‘ah, and the hour of dua before Maghrib'],
         ].map(([k, icon, title, sub], i) => (
-          <Row key={k} icon={icon} title={title} sub={sub} last={i === 3} right={<Toggle value={!!s.reminders?.[k]} onChange={(v) => update({ reminders: { ...s.reminders, [k]: v } })} />} />
+          <Row key={k} icon={icon} title={title} sub={sub} last={i === 4} right={<Toggle value={k === 'jumuah' ? s.reminders?.[k] !== false : !!s.reminders?.[k]} onChange={(v) => update({ reminders: { ...s.reminders, [k]: v } })} />} />
         ))}
       </Card>
 

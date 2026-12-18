@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { C, F, NUM, Screen, Card, Label } from '../ui';
-import { timesFor, endOf, hijri, fmtTime, fmtDate, PRAYERS, LABEL, ARABIC, METHODS } from '../prayer';
+import { timesFor, endOf, hijri, fmtTime, fmtDate, PRAYERS, LABEL, ARABIC, METHODS, nameOf, arabicOf } from '../prayer';
 import { AdBanner } from '../ads';
 
 export default function PrayerScreen({ s, cfg, now, push, onBack }) {
@@ -40,7 +40,7 @@ export default function PrayerScreen({ s, cfg, now, push, onBack }) {
             <View key={k} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 13, borderBottomWidth: i < 5 ? 1 : 0, borderBottomColor: C.line }}>
               <View style={{ flex: 1 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <Text style={{ fontFamily: F.s, fontSize: 16, color: C.text }}>{LABEL[k]}</Text>
+                  <Text style={{ fontFamily: F.s, fontSize: 16, color: C.text }}>{nameOf(k, day, cfg.tz)}</Text>
                   {live && (
                     <View style={{ backgroundColor: C.primarySoft, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 }}>
                       <Text style={{ fontFamily: F.s, fontSize: 10.5, color: C.primary }}>NOW</Text>
@@ -49,7 +49,7 @@ export default function PrayerScreen({ s, cfg, now, push, onBack }) {
                 </View>
                 <Text style={{ fontFamily: F.r, fontSize: 12, color: C.sub, marginTop: 2, ...NUM }}>{k === 'sunrise' ? 'Fajr time ends' : k === 'isha' ? `Best before ${f(ends)} (midnight)` : `Until ${f(ends)}`}</Text>
               </View>
-              <Text style={{ fontFamily: F.a, fontSize: 18, color: C.sub, marginRight: 14 }}>{ARABIC[k]}</Text>
+              <Text style={{ fontFamily: F.a, fontSize: 18, color: C.sub, marginRight: 14 }}>{arabicOf(k, day, cfg.tz)}</Text>
               <Text style={{ fontFamily: F.b, fontSize: 17, color: k === 'sunrise' ? C.sub : C.text, width: 84, textAlign: 'right', ...NUM }}>{f(t[k])}</Text>
             </View>
           );

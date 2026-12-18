@@ -22,7 +22,8 @@ export const DEFAULTS = {
   },
   quran: { translation: 1, showTranslation: true, arabicSize: 30, transSize: 16, last: null, bookmarks: [] },
   tasbih: { count: 0, target: 33, total: 0, phrase: 0 },
-  reminders: { morning: true, evening: true, kahf: true, quran: false },
+  reminders: { morning: true, evening: true, kahf: true, jumuah: true, quran: false },
+  fridayLog: {}, // { date: { ghusl, early, kahf, salawat, dua } }
   // daily logs, keyed by local date 'YYYY-MM-DD'
   prayed: {}, // { '2026-12-16': { fajr: 'ontime'|'late'|'missed', ... } }
   qada: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0, witr: 0 },

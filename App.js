@@ -208,6 +208,8 @@ function Main() {
       if (r === 'morning' || r === 'evening') push('adhkar', { initial: r });
       else if (r === 'quran') s.quran?.last ? push('reader', { n: s.quran.last.s, start: s.quran.last.a }) : setTab('quran');
       else if (r === 'kahf') push('reader', { n: 18, start: 1 });
+      else if (r === 'jumuah') push('learn', { guide: 'jumuah' });
+      else if (r === 'friday-dua') push('duas');
     };
     Notifications.getLastNotificationResponseAsync().then((r) => r && Date.now() - (r.notification?.date || 0) < 60000 && open(r)).catch(() => {});
     const sub = Notifications.addNotificationResponseReceivedListener(open);

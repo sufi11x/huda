@@ -3,7 +3,8 @@ import { View, Text, Pressable, ScrollView } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { C, F, NUM, Screen, Card, Hint, Hero, LiveDot, Tap, shadow } from '../ui';
-import { current, hijri, fmtTime, fmtDate, untilText, endOf, PRAYERS, SALAH, LABEL, ARABIC, METHODS } from '../prayer';
+import { current, hijri, fmtTime, fmtDate, untilText, endOf, PRAYERS, SALAH, LABEL, ARABIC, METHODS, nameOf, arabicOf, isFriday } from '../prayer';
+import { FridayCard } from './Friday';
 import { RamadanCard } from './Ramadan';
 import { surah, SURAHS } from '../quran';
 import { prayedCount, todayKey, prayerPatch, STATUS } from '../habits';
@@ -148,10 +149,10 @@ export default function Home({ s, cfg, now, push, setTab, update }) {
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 4 }}>
           <View>
-            <Text style={{ fontFamily: F.x, color: '#fff', fontSize: 34, letterSpacing: -0.6 }}>{LABEL[next.name]}</Text>
+            <Text style={{ fontFamily: F.x, color: '#fff', fontSize: 34, letterSpacing: -0.6 }}>{nameOf(next.name, next.at, tz)}</Text>
             <Text style={{ fontFamily: F.m, color: 'rgba(255,255,255,0.85)', fontSize: 15, marginTop: 2, ...NUM }}>{t(next.at)}</Text>
           </View>
-          <Text style={{ fontFamily: F.a, color: 'rgba(255,255,255,0.9)', fontSize: 34 }}>{ARABIC[next.name]}</Text>
+          <Text style={{ fontFamily: F.a, color: 'rgba(255,255,255,0.9)', fontSize: 34 }}>{arabicOf(next.name, next.at, tz)}</Text>
         </View>
         <View style={{ height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.14)', marginVertical: 14, overflow: 'hidden' }}>
           <View style={{ width: `${Math.round(windowPct * 100)}%`, height: 5, borderRadius: 3, backgroundColor: '#E3C27A' }} />
@@ -163,7 +164,7 @@ export default function Home({ s, cfg, now, push, setTab, update }) {
           </View>
           {cur && cur.name !== 'sunrise' && (
             <View style={{ alignItems: 'flex-end' }}>
-              <Text style={{ fontFamily: F.r, color: 'rgba(255,255,255,0.7)', fontSize: 12 }}>{cur.ended ? (cur.name === 'isha' ? 'Best time for Isha' : `${LABEL[cur.name]} time`) : cur.name === 'isha' ? 'Best before' : `${LABEL[cur.name]} ends`}</Text>
+              <Text style={{ fontFamily: F.r, color: 'rgba(255,255,255,0.7)', fontSize: 12 }}>{cur.ended ? (cur.name === 'isha' ? 'Best time for Isha' : `${nameOf(cur.name, now, tz)} time`) : cur.name === 'isha' ? 'Best before' : `${nameOf(cur.name, now, tz)} ends`}</Text>
               <Text style={{ fontFamily: F.b, color: cur.ended ? '#FFD9A0' : '#fff', fontSize: 18, ...NUM }}>{cur.ended ? (cur.name === 'isha' ? `ended ${t(cur.ends)}` : 'has ended') : t(cur.ends)}</Text>
             </View>
           )}
@@ -171,7 +172,7 @@ export default function Home({ s, cfg, now, push, setTab, update }) {
         {ask && (
           <Pressable onPress={() => mark(ask)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14, backgroundColor: pressed ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.12)', borderRadius: 14, paddingVertical: 11, paddingHorizontal: 14 })}>
             <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: 'rgba(255,255,255,0.8)' }} />
-            <Text style={{ flex: 1, fontFamily: F.s, fontSize: 14, color: '#fff' }}>Prayed {LABEL[ask]}? Tap to mark it</Text>
+            <Text style={{ flex: 1, fontFamily: F.s, fontSize: 14, color: '#fff' }}>Prayed {nameOf(ask, now, tz)}? Tap to mark it</Text>
             <Feather name="check" size={18} color="#fff" />
           </Pressable>
         )}
@@ -224,8 +225,8 @@ export default function Home({ s, cfg, now, push, setTab, update }) {
                   </View>
                 </Pressable>
               )}
-              <Text style={{ flex: 1, fontFamily: isNext ? F.b : F.m, fontSize: 15.5, color: isNext ? C.text : past && k !== 'sunrise' && !st ? C.text : past ? C.faint : C.text }}>{LABEL[k]}</Text>
-              <Text style={{ fontFamily: F.a, fontSize: 17, color: past ? C.faint : C.sub, marginRight: 14 }}>{ARABIC[k]}</Text>
+              <Text style={{ flex: 1, fontFamily: isNext ? F.b : F.m, fontSize: 15.5, color: isNext ? C.text : past && k !== 'sunrise' && !st ? C.text : past ? C.faint : C.text }}>{nameOf(k, now, tz)}</Text>
+              <Text style={{ fontFamily: F.a, fontSize: 17, color: past ? C.faint : C.sub, marginRight: 14 }}>{arabicOf(k, now, tz)}</Text>
               <Text style={{ fontFamily: isNext ? F.b : F.s, fontSize: 15.5, color: isNext ? C.primary : past ? C.faint : C.text, width: 78, textAlign: 'right', ...NUM }}>{t(today[k])}</Text>
               {k === 'sunrise' ? (
                 <View style={{ width: 36 }} />
@@ -252,6 +253,9 @@ export default function Home({ s, cfg, now, push, setTab, update }) {
       <Text style={{ fontFamily: F.r, fontSize: 12, color: C.faint, textAlign: 'center', marginBottom: 14 }}>
         Times for {s.place.city || 'your area'} · {method?.label}
       </Text>
+
+      {/* Friday: Jumu'ah sunnahs */}
+      {isFriday(now, tz) && <FridayCard s={s} update={update} push={push} dk={dk} jumuah={t(today.dhuhr)} />}
 
       {/* today in the Islamic calendar */}
       {events.map((e) => (

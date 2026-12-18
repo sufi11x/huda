@@ -701,4 +701,79 @@ export const WITR = {
   ],
 };
 
-export const GUIDES = { wudu: WUDU, prayer: PRAYER, witr: WITR, eid: EID, umrah: UMRAH, hajj: HAJJ };
+export const JUMUAH = {
+  key: 'jumuah',
+  title: 'Jumu‘ah prayer',
+  arabic: 'صلاة الجمعة',
+  intro: 'The Friday prayer replaces Dhuhr for those who attend it. It is two rakahs led by an imam after two sermons (khutbahs), prayed in congregation at the masjid.',
+  hadith: { text: 'The best day on which the sun has risen is Friday.', source: 'Sahih Muslim 854' },
+  steps: [
+    {
+      title: 'Prepare for Jumu‘ah',
+      icon: 'droplet',
+      body: 'Take a bath (ghusl), clean your teeth, wear your best clothes and, for men, put on perfume.',
+      source: 'Sahih al-Bukhari 858, 880',
+    },
+    {
+      title: 'Go early',
+      icon: 'clock',
+      body: 'Walk to the masjid early if you can. Those who come earliest earn the greatest reward, like offering a camel in charity; the angels stop recording arrivals when the imam comes out.',
+      source: 'Sahih al-Bukhari 881',
+    },
+    {
+      title: 'Pray while you wait',
+      posture: 'Standing',
+      icon: 'user',
+      body: 'On arriving, pray two rakahs to greet the masjid, then pray what you are able to, or sit in dhikr and Quran until the imam comes.',
+      source: 'Sahih al-Bukhari 883',
+    },
+    {
+      title: 'Listen to the two khutbahs',
+      posture: 'Sitting',
+      icon: 'mic',
+      body: 'The imam gives two sermons with a short sitting between them. Listen in silence: do not talk, or even tell someone else to be quiet, while the imam is speaking.',
+      source: 'Sahih al-Bukhari 920, 934',
+    },
+    {
+      title: 'Pray the two rakahs',
+      posture: 'Standing',
+      icon: 'users',
+      body: 'After the khutbah the iqamah is given and the imam leads two rakahs, reciting aloud. The Prophet ﷺ often recited Al-A‘la and Al-Ghashiyah, or Al-Jumu‘ah and Al-Munafiqun. Follow the imam as in any congregational prayer.',
+      source: 'Sahih Muslim 877, 878',
+    },
+    {
+      title: 'Pray after Jumu‘ah',
+      posture: 'Standing',
+      icon: 'repeat',
+      body: 'The Prophet ﷺ said: whoever of you prays after Jumu‘ah, let him pray four rakahs. He himself would pray two rakahs at home.',
+      source: 'Sahih Muslim 881; Sahih al-Bukhari 937',
+    },
+    {
+      title: 'The rest of Friday',
+      icon: 'sun',
+      body: 'Recite Surah Al-Kahf, send many blessings on the Prophet ﷺ, and make dua, especially in the last hour before Maghrib, when dua is answered.',
+      source: 'Sunan Abi Dawud 1047, 1048; Al-Mustadrak al-Hakim',
+    },
+  ],
+  extras: [
+    {
+      title: 'Who must attend',
+      icon: 'info',
+      items: [
+        'Jumu‘ah is required of every adult Muslim man who is settled (not travelling) and able to attend.',
+        'It is not required of women, children, the sick, or travellers, though they may attend; if they do, it counts in place of Dhuhr.',
+      ],
+      note: 'Sunan Abi Dawud 1067',
+    },
+    {
+      title: 'If you miss it',
+      icon: 'alert-circle',
+      items: [
+        'Whoever misses Jumu‘ah prays Dhuhr instead: four rakahs.',
+        'Do not leave it without an excuse: the Prophet ﷺ warned that whoever leaves three Jumu‘ahs out of carelessness, Allah seals his heart (Sunan Abi Dawud 1052).',
+      ],
+    },
+  ],
+};
+
+export const GUIDES = { wudu: WUDU, prayer: PRAYER, witr: WITR, jumuah: JUMUAH, eid: EID, umrah: UMRAH, hajj: HAJJ };

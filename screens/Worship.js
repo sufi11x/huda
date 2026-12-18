@@ -62,6 +62,7 @@ export default function Worship({ s, cfg, push }) {
         <Row icon="droplet" iconColor={C.teal} iconBg={C.tealSoft} title="Learn Wudu" sub="With the duas" onPress={() => push('learn', { guide: 'wudu' })} />
         <Row icon="user" title="Learn Prayer" sub="Every position and recitation" onPress={() => push('learn', { guide: 'prayer' })} />
         <Row icon="moon" iconColor={C.indigo} iconBg={C.indigoSoft} title="Witr prayer" sub="The night prayer, with the qunut dua" onPress={() => push('learn', { guide: 'witr' })} />
+        <Row icon="users" iconColor={C.teal} iconBg={C.tealSoft} title="Jumu‘ah prayer" sub="Friday: the khutbah, two rakahs and its Sunnahs" onPress={() => push('learn', { guide: 'jumuah' })} />
         <Row icon="gift" iconColor={C.gold} iconBg={C.goldSoft} title="Eid prayer" sub="Eid al-Fitr and Eid al-Adha" onPress={() => push('learn', { guide: 'eid' })} />
         <Row icon="rotate-ccw" iconColor={C.amber} iconBg={C.amberSoft} title="Umrah guide" sub="Ihram, tawaf, sa‘i" onPress={() => push('learn', { guide: 'umrah' })} />
         <Row icon="map" iconColor={C.rose} iconBg={C.roseSoft} title="Hajj guide" sub="Day by day" onPress={() => push('learn', { guide: 'hajj' })} last />

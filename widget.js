@@ -5,7 +5,7 @@ import React from 'react';
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FlexWidget, TextWidget } from 'react-native-android-widget';
-import { current, fmtTime, hijri, LABEL, SALAH } from './prayer';
+import { current, fmtTime, hijri, LABEL, SALAH, nameOf } from './prayer';
 
 export const WIDGET_NAME = 'NextPrayer';
 const CFG_KEY = 'huda:prayercfg';
@@ -23,11 +23,11 @@ export function build(cfg, now = new Date()) {
   const mins = Math.max(0, Math.round((nextAt - now) / 60000));
   const h = hijri(now, cfg.hijriAdjust);
   return {
-    next: LABEL[c.next.name],
+    next: nameOf(c.next.name, c.next.at, cfg.tz),
     nextTime: t(nextAt),
     inText: mins >= 60 ? `in ${Math.floor(mins / 60)}h ${mins % 60}m` : `in ${mins}m`,
     hijri: `${h.d} ${h.monthName}`,
-    list: SALAH.map((k) => ({ k, label: LABEL[k], time: t(c.today[k]), next: c.next.name === k && +c.next.at === +c.today[k] })),
+    list: SALAH.map((k) => ({ k, label: nameOf(k, now, cfg.tz), time: t(c.today[k]), next: c.next.name === k && +c.next.at === +c.today[k] })),
   };
 }
 

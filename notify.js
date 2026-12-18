@@ -5,7 +5,7 @@ import * as TaskManager from 'expo-task-manager';
 import * as BackgroundTask from 'expo-background-task';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
-import { timesFor, endOf, SALAH, LABEL, fmtTime } from './prayer';
+import { timesFor, endOf, SALAH, LABEL, fmtTime, nameOf } from './prayer';
 
 export const DAYS_AHEAD = 4;
 const TASK = 'huda-reschedule';
@@ -82,8 +82,8 @@ export function plan(cfg, from = new Date(), days = DAYS_AHEAD) {
       const at = t[k];
       const ends = endOf(k, t, t2);
       const time = fmtTime(at, cfg.tz);
-      if (on.adhan) out.push({ at, channel: 'adhan', alarm: true, title: `${LABEL[k]} · ${time}`, body: k === 'fajr' ? 'It is time for Fajr. Prayer is better than sleep.' : `It is time for ${LABEL[k]}.`, data: { prayer: k } });
-      if (on.before && beforeMin > 0) out.push({ at: new Date(at - beforeMin * 60000), channel: 'before', title: `${LABEL[k]} in ${beforeMin} minutes`, body: `${LABEL[k]} begins at ${time}.`, data: { prayer: k } });
+      if (on.adhan) out.push({ at, channel: 'adhan', alarm: true, title: `${nameOf(k, at, cfg.tz)} · ${time}`, body: k === 'fajr' ? 'It is time for Fajr. Prayer is better than sleep.' : `It is time for ${nameOf(k, at, cfg.tz)}.`, data: { prayer: k } });
+      if (on.before && beforeMin > 0) out.push({ at: new Date(at - beforeMin * 60000), channel: 'before', title: `${nameOf(k, at, cfg.tz)} in ${beforeMin} minutes`, body: `${nameOf(k, at, cfg.tz)} begins at ${time}.`, data: { prayer: k } });
       if (on.ending && ends && endingMin > 0) {
         const warn = new Date(ends - endingMin * 60000);
         if (warn > at) out.push({ at: warn, channel: 'ending', title: k === 'isha' ? `Midnight in ${endingMin} minutes` : `${LABEL[k]} time ends in ${endingMin} minutes`, body: k === 'isha' ? `The best time for Isha ends at midnight (${fmtTime(ends, cfg.tz)}). Pray it if you haven't yet.` : `If you haven't prayed ${LABEL[k]} yet, there's still time until ${fmtTime(ends, cfg.tz)}.`, data: { prayer: k } });
@@ -96,6 +96,10 @@ export function plan(cfg, from = new Date(), days = DAYS_AHEAD) {
     if (r.evening) rem(new Date(t.asr.getTime() + 30 * 60000), 'Evening adhkar', 'Your evening adhkar are ready. Protect yourself until the morning.', 'evening');
     if (r.quran) rem(new Date(t.isha.getTime() + 45 * 60000), 'Your Quran for today', 'A few minutes with the Quran before you sleep.', 'quran');
     const wd = new Intl.DateTimeFormat('en-US', { timeZone: cfg.tz, weekday: 'short' }).format(t.dhuhr);
+    if (r.jumuah !== false && wd === 'Fri') {
+      rem(new Date(t.dhuhr.getTime() - 60 * 60000), 'Jumu‘ah in 1 hour', 'Take a bath, wear your best clothes and go early to the masjid. The earlier you go, the greater the reward.', 'jumuah');
+      rem(new Date(t.maghrib.getTime() - 45 * 60000), 'The hour of acceptance', 'The last hour of Friday before Maghrib: a time when dua is answered. Ask Allah for what you need.', 'friday-dua');
+    }
     if (r.kahf && wd === 'Fri') rem(new Date(t.sunrise.getTime() + 2 * 3600000), 'Jumu‘ah Mubarak', 'Recite Surah Al-Kahf today, and send many blessings on the Prophet ﷺ.', 'kahf');
   }
   const now = Date.now() + 5000;

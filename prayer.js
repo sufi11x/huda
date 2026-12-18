@@ -9,6 +9,18 @@ export const SALAH = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 export const LABEL = { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' };
 export const ARABIC = { fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
 
+// Friday in the given time zone?
+export const isFriday = (date, tz) => {
+  try {
+    return new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short' }).format(date) === 'Fri';
+  } catch (e) {
+    return date.getDay() === 5;
+  }
+};
+// On Fridays Dhuhr is shown as Jumu'ah
+export const nameOf = (k, date, tz) => (k === 'dhuhr' && date && isFriday(date, tz) ? 'Jumu‘ah' : LABEL[k]);
+export const arabicOf = (k, date, tz) => (k === 'dhuhr' && date && isFriday(date, tz) ? 'الجمعة' : ARABIC[k]);
+
 // Asr rule by region (adhan.js names: 'hanafi' = later Asr, 'shafii' = earlier Asr)
 export const ASR_LABEL = { hanafi: 'Later Asr', shafii: 'Earlier Asr' };
 
