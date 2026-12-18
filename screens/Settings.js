@@ -6,7 +6,8 @@ import { C, F, NUM, Screen, Card, Label, Row, Toggle, Sheet, Segmented } from '.
 import { METHODS, HIGH_LAT, SALAH, LABEL, methodForCountry, deviceTz, hijri } from '../prayer';
 import * as Loc from '../loc';
 import { CityPicker } from './Onboarding';
-import { exactAlarmAllowed, askExactAlarms, notifPermission } from '../notify';
+import { exactAlarmAllowed, askExactAlarms, notifPermission, batteryRestricted, openBatterySettings, testAlert } from '../notify';
+import { AppState, Platform } from 'react-native';
 import { AdBanner } from '../ads';
 
 function Stepper({ value, onChange, min = -30, max = 30, suffix = '' }) {
@@ -89,6 +90,19 @@ export default function Settings({ s, update, cfg, onBack }) {
   const [busy, setBusy] = useState(false);
   const [exact, setExact] = useState(true);
   const [notifs, setNotifs] = useState(true);
+  const [battery, setBattery] = useState(false);
+  const [tested, setTested] = useState(false);
+  // re-check whenever the person returns from the phone's settings
+  useEffect(() => {
+    const check = () => {
+      exactAlarmAllowed().then(setExact);
+      notifPermission(false).then(setNotifs);
+      batteryRestricted().then(setBattery);
+    };
+    check();
+    const sub = AppState.addEventListener('change', (st) => st === 'active' && check());
+    return () => sub.remove();
+  }, []);
   useEffect(() => {
     exactAlarmAllowed().then(setExact);
     notifPermission(false).then(setNotifs);
@@ -164,14 +178,40 @@ export default function Settings({ s, update, cfg, onBack }) {
       <Text style={{ fontFamily: F.r, fontSize: 12.5, color: C.sub, marginHorizontal: 6, lineHeight: 18 }}>Only adjust to match your local mosque's timetable.</Text>
 
       <Label>Prayer alerts</Label>
-      {(!notifs || !exact) && (
-        <Card onPress={fixPerms} style={{ backgroundColor: C.dangerSoft, borderColor: '#EFCFCA', flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-          <Feather name="alert-triangle" size={18} color={C.danger} />
-          <Text style={{ flex: 1, fontFamily: F.m, fontSize: 13.5, color: C.text, lineHeight: 19 }}>
-            {!notifs ? 'Notifications are off for Huda, so you won’t get prayer alerts. Tap to allow.' : 'Allow “Alarms & reminders” so alerts arrive exactly on time. Tap to allow.'}
+      <Card style={{ paddingVertical: 4 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 }}>
+          <Feather name={notifs && exact && !battery ? 'shield' : 'alert-triangle'} size={18} color={notifs && exact && !battery ? C.primary : C.amber} />
+          <Text style={{ flex: 1, fontFamily: F.s, fontSize: 15, color: C.text }}>{notifs && exact && !battery ? 'Alerts will arrive on time' : 'Fix these so alerts arrive on time'}</Text>
+        </View>
+        {[
+          ['bell', 'Notifications', notifs, 'Allowed', 'Off: tap to allow', async () => ((await notifPermission(true)) || Linking.openSettings().catch(() => {}), setNotifs(await notifPermission(false)))],
+          ['clock', 'Exact alarms', exact, 'Allowed', 'Off: tap to allow', async () => (await askExactAlarms(), setExact(await exactAlarmAllowed()))],
+          ...(Platform.OS === 'android' ? [['battery-charging', 'Battery saver', !battery, 'Not restricting Huda', 'Restricting Huda: tap to fix', () => openBatterySettings()]] : []),
+        ].map(([icon, title, good, okText, badText, fix], i) => (
+          <Pressable key={title} disabled={good} onPress={fix} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderTopWidth: 1, borderTopColor: C.line }}>
+            <View style={{ width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: good ? C.primarySoft : C.amberSoft }}>
+              <Feather name={icon} size={16} color={good ? C.primary : C.amber} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontFamily: F.m, fontSize: 14.5, color: C.text }}>{title}</Text>
+              <Text style={{ fontFamily: F.r, fontSize: 12.5, color: good ? C.sub : C.amber, marginTop: 1 }}>{good ? okText : badText}</Text>
+            </View>
+            <Feather name={good ? 'check-circle' : 'chevron-right'} size={18} color={good ? C.primary : C.amber} />
+          </Pressable>
+        ))}
+        {battery && (
+          <Text style={{ fontFamily: F.r, fontSize: 12.5, color: C.sub, lineHeight: 18, paddingBottom: 8 }}>
+            In the list that opens, choose “All apps”, find Huda and pick “Don’t optimise” (or “Unrestricted”). On Xiaomi, Oppo, Vivo, Realme, Infinix and Tecno phones, also allow Huda to auto-start.
           </Text>
-        </Card>
-      )}
+        )}
+        <Pressable
+          onPress={async () => setTested(await testAlert())}
+          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 12, marginTop: 4, marginBottom: 8, borderRadius: 12, backgroundColor: pressed ? C.primary : C.primarySoft })}
+        >
+          <Feather name="send" size={15} color={C.primary} />
+          <Text style={{ fontFamily: F.s, fontSize: 14, color: C.primary }}>{tested ? 'Test alert coming in 10 seconds…' : 'Send a test alert'}</Text>
+        </Pressable>
+      </Card>
       <Card style={{ paddingVertical: 6 }}>
         <View style={{ flexDirection: 'row', paddingVertical: 6 }}>
           <Text style={{ flex: 1 }} />

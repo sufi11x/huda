@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { C, F, NUM, Screen, Card, Label, Button, fs, Hero } from '../ui';
 import { GUIDES } from '../data/learn';
+import { reportMistake } from '../report';
 
 const POSTURE_ICON = { Standing: 'arrow-up', Bowing: 'corner-right-down', Prostrating: 'corner-left-down', Sitting: 'pause' };
 
@@ -29,7 +30,7 @@ function Recite({ arabic, translit, meaning, source }) {
   );
 }
 
-function StepBody({ st }) {
+function StepBody({ st, guideTitle }) {
   return (
     <>
       <Text style={{ fontFamily: F.r, fontSize: fs(16), lineHeight: fs(25), color: C.text }}>{st.body}</Text>
@@ -51,6 +52,9 @@ function StepBody({ st }) {
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: C.line }}>
           <Feather name="book" size={13} color={C.faint} style={{ marginTop: 2 }} />
           <Text style={{ flex: 1, fontFamily: F.r, fontSize: 12.5, lineHeight: 18, color: C.sub }}>{st.source}</Text>
+          <Pressable onPress={() => reportMistake(guideTitle || 'Guide', st.title, `${st.body}${st.arabic ? `\n${st.arabic}` : ''}`)} hitSlop={10} accessibilityLabel="Report a mistake">
+            <Feather name="flag" size={14} color={C.faint} />
+          </Pressable>
         </View>
       )}
     </>
@@ -97,7 +101,7 @@ function Stepper({ g, start, onClose }) {
           </View>
         </View>
         <Text style={{ fontFamily: F.b, fontSize: 26, lineHeight: 32, color: C.text, marginTop: 16, marginBottom: 10 }}>{st.title}</Text>
-        <StepBody st={st} />
+        <StepBody st={st} guideTitle={g.title} />
       </ScrollView>
       <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 10, paddingBottom: insets.bottom + 12, borderTopWidth: 1, borderTopColor: C.line, backgroundColor: C.bg }}>
         <View style={{ flex: 1 }}>

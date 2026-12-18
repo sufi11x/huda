@@ -4,6 +4,7 @@ import { Feather } from '@expo/vector-icons';
 import { C, F, NUM, Screen, Card, Sheet, Segmented, AyahMark, Toggle, Label, Hint } from '../ui';
 import { SURAHS, JUZ, surah, tafsir, BISMILLAH, showBismillah, arabicNumber, searchSurahs, TRANSLATIONS, pageOf } from '../quran';
 import { dayKey, trimLog } from '../store';
+import { reportMistake } from '../report';
 
 export function QuranList({ s, push }) {
   const [mode, setMode] = useState('surah');
@@ -161,6 +162,10 @@ function TafsirSheet({ open, onClose, n, a }) {
         </View>
         <Feather name="external-link" size={16} color={C.primary} />
       </Pressable>
+      <Pressable onPress={() => reportMistake('Tafsir Ibn Kathir', `${n}:${a}`, data?.text?.slice(0, 300))} hitSlop={6} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-end', marginBottom: 8 }}>
+        <Feather name="flag" size={13} color={C.faint} />
+        <Text style={{ fontFamily: F.m, fontSize: 12.5, color: C.faint }}>Report a mistake</Text>
+      </Pressable>
       {!data ? (
         <ActivityIndicator color={C.primary} style={{ marginTop: 30 }} />
       ) : (
@@ -287,6 +292,9 @@ export function Reader({ cfg, n, start = 1, s, update, pop, push }) {
                   </Pressable>
                   <Pressable onPress={() => Share.share({ message: `${item[0]}\n\n${item[tr]}\n\n— Quran ${n}:${a} (${meta.name})` }).catch(() => {})} hitSlop={8} style={{ padding: 6 }}>
                     <Feather name="share-2" size={17} color={C.faint} />
+                  </Pressable>
+                  <Pressable onPress={() => reportMistake('Quran', `${meta.name} ${n}:${a}`, `${item[0]}\n\n${item[tr]}`)} hitSlop={8} style={{ padding: 6 }} accessibilityLabel="Report a mistake">
+                    <Feather name="flag" size={16} color={C.faint} />
                   </Pressable>
                 </View>
                 <Text style={{ fontFamily: F.q, fontSize: q.arabicSize, lineHeight: q.arabicSize * 2.05, color: C.text, textAlign: 'right', writingDirection: 'rtl' }}>

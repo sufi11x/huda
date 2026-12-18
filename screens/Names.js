@@ -3,6 +3,7 @@ import { View, Text, Pressable, TextInput, FlatList } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { C, F, NUM, Screen, Sheet, Hero } from '../ui';
 import { NAMES } from '../data/names';
+import { reportMistake } from '../report';
 
 export default function Names({ onBack }) {
   const [q, setQ] = useState('');
@@ -53,6 +54,10 @@ export default function Names({ onBack }) {
             <Text style={{ fontFamily: F.b, fontSize: 20, color: C.text, marginTop: 6 }}>{sel[1]}</Text>
             <Text style={{ fontFamily: F.s, fontSize: 16, color: C.gold, marginTop: 4 }}>{sel[2]}</Text>
             <Text style={{ fontFamily: F.r, fontSize: 15, color: C.sub, marginTop: 12, textAlign: 'center', lineHeight: 22 }}>{sel[3]}</Text>
+            <Pressable onPress={() => reportMistake('99 Names of Allah', `${open + 1}. ${sel[1]}`, `${sel[0]} — ${sel[2]}: ${sel[3]}`)} hitSlop={6} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 }}>
+              <Feather name="flag" size={13} color={C.faint} />
+              <Text style={{ fontFamily: F.m, fontSize: 12.5, color: C.faint }}>Report a mistake</Text>
+            </Pressable>
             <View style={{ flexDirection: 'row', gap: 12, marginTop: 22 }}>
               <Pressable disabled={open === 0} onPress={() => setOpen(open - 1)} style={{ paddingHorizontal: 18, paddingVertical: 10, borderRadius: 12, backgroundColor: C.card2, opacity: open === 0 ? 0.4 : 1 }}>
                 <Feather name="chevron-left" size={20} color={C.text} />

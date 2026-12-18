@@ -9,6 +9,8 @@ import { surah, SURAHS } from '../quran';
 import { prayedCount, todayKey, prayerPatch, STATUS } from '../habits';
 import { hadithOfDay } from './Hadith';
 import { eventsOn } from '../calendar';
+import { batteryRestricted, openBatterySettings } from '../notify';
+import { AppState } from 'react-native';
 
 // short, well-known ayahs for "Ayah of the day"
 const DAILY = [
@@ -68,6 +70,13 @@ export default function Home({ s, cfg, now, push, setTab, update }) {
   const info = useMemo(() => (cfg ? current(cfg, now) : null), [cfg, Math.floor(now.getTime() / 30000)]);
   const h = hijri(now, s.hijriAdjust);
   const [ayah, setAyah] = useState(null);
+  const [bat, setBat] = useState(false);
+  useEffect(() => {
+    const check = () => batteryRestricted().then(setBat).catch(() => {});
+    check();
+    const sub = AppState.addEventListener('change', (st) => st === 'active' && check());
+    return () => sub.remove();
+  }, []);
   const pick = DAILY[((dayIndex(now) % DAILY.length) + DAILY.length) % DAILY.length];
   useEffect(() => {
     surah(pick[0]).then((v) => setAyah({ s: pick[0], a: pick[1], ar: v[pick[1] - 1][0], en: v[pick[1] - 1][s.quran.translation] || v[pick[1] - 1][1] })).catch(() => {});
@@ -167,6 +176,27 @@ export default function Home({ s, cfg, now, push, setTab, update }) {
           </Pressable>
         )}
       </Hero>
+
+      {/* battery saver can delay alerts on many Android phones */}
+      {bat && !s.hints?.battery && (
+        <Card style={{ backgroundColor: C.amberSoft, borderColor: '#F0D9BE' }}>
+          <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+            <Feather name="battery-charging" size={18} color={C.amber} style={{ marginTop: 1 }} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontFamily: F.s, fontSize: 14.5, color: C.text }}>Battery saver may delay your alerts</Text>
+              <Text style={{ fontFamily: F.r, fontSize: 13, color: C.sub, marginTop: 3, lineHeight: 18 }}>Let Huda run in the background so the adhan always arrives on time.</Text>
+            </View>
+          </View>
+          <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
+            <Pressable onPress={openBatterySettings} style={({ pressed }) => ({ flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 12, backgroundColor: pressed ? '#B06D25' : C.amber })}>
+              <Text style={{ fontFamily: F.s, fontSize: 13.5, color: '#fff' }}>Fix it</Text>
+            </Pressable>
+            <Pressable onPress={() => update((x) => ({ hints: { ...(x.hints || {}), battery: true } }))} style={{ paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ fontFamily: F.s, fontSize: 13.5, color: C.sub }}>Not now</Text>
+            </Pressable>
+          </View>
+        </Card>
+      )}
 
       {/* Ramadan mode: suhoor and iftar countdown */}
       {h.m === 9 && <RamadanCard info={info} now={now} day={h.d} t={t} />}

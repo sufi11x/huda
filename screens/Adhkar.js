@@ -7,6 +7,7 @@ import { C, F, NUM, Screen, Card, Segmented, Toggle, Hint, fs } from '../ui';
 import ADHKAR from '../data/adhkar.json';
 import { dayKey, trimLog } from '../store';
 import { current } from '../prayer';
+import { reportMistake } from '../report';
 
 // type 0 = morning and evening, 1 = morning only, 2 = evening only
 export const listFor = (which) => ADHKAR.filter((x) => x.t === 0 || x.t === (which === 'morning' ? 1 : 2));
@@ -42,6 +43,10 @@ function DhikrCard({ d, count, onTap, onReset, showTr, showEn }) {
           <View style={{ marginTop: 8, gap: 8 }}>
             {!!d.fadl && <Text style={{ fontFamily: F.r, fontSize: 13.5, lineHeight: 20, color: C.text }}>{d.fadl}</Text>}
             {!!d.src && <Text style={{ fontFamily: F.r, fontSize: 12.5, lineHeight: 18, color: C.sub }}>{d.src}</Text>}
+            <Pressable onPress={() => reportMistake('Adhkar', `No. ${d.id}`, `${d.ar}\n${d.en}`)} hitSlop={6} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Feather name="flag" size={13} color={C.faint} />
+              <Text style={{ fontFamily: F.m, fontSize: 12.5, color: C.faint }}>Report a mistake</Text>
+            </Pressable>
           </View>
         )}
       </View>
@@ -114,6 +119,10 @@ function Focus({ list, counts, tap, setCount, showTr, showEn, which, onList }) {
             <View style={{ marginTop: 8, gap: 8 }}>
               {!!d.fadl && <Text style={{ fontFamily: F.r, fontSize: fs(13.5), lineHeight: fs(20), color: C.text }}>{d.fadl}</Text>}
               {!!d.src && <Text style={{ fontFamily: F.r, fontSize: 12.5, lineHeight: 18, color: C.sub }}>{d.src}</Text>}
+              <Pressable onPress={() => reportMistake('Adhkar', `No. ${d.id}`, `${d.ar}\n${d.en}`)} hitSlop={6} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Feather name="flag" size={13} color={C.faint} />
+                <Text style={{ fontFamily: F.m, fontSize: 12.5, color: C.faint }}>Report a mistake</Text>
+              </Pressable>
             </View>
           )}
         </ScrollView>

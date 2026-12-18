@@ -3,6 +3,7 @@ import { View, Text, Pressable, TextInput, Share } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { C, F, Screen, Card, Label, fs } from '../ui';
 import { DUA_GROUPS } from '../data/duas';
+import { reportMistake } from '../report';
 
 export function DuaCard({ d }) {
   const share = () => Share.share({ message: `${d.title}\n\n${d.ar}\n\n${d.tr}\n\n${d.en}\n\n${d.src}\n\nShared from Huda` }).catch(() => {});
@@ -17,6 +18,9 @@ export function DuaCard({ d }) {
         )}
         <Pressable onPress={share} hitSlop={10}>
           <Feather name="share-2" size={16} color={C.faint} />
+        </Pressable>
+        <Pressable onPress={() => reportMistake('Dua', d.title, `${d.ar}\n${d.tr}\n${d.en}\n${d.src}`)} hitSlop={10} style={{ marginLeft: 6 }} accessibilityLabel="Report a mistake">
+          <Feather name="flag" size={15} color={C.faint} />
         </Pressable>
       </View>
       <Text style={{ fontFamily: F.q, fontSize: fs(23), lineHeight: fs(50), color: C.text, textAlign: 'right', writingDirection: 'rtl' }}>{d.ar}</Text>

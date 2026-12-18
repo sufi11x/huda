@@ -5,6 +5,7 @@ import { C, F, NUM, Screen, Card, Label, Segmented, fs, Hero } from '../ui';
 import { DAILY_HADITH, NAWAWI_TITLES } from '../data/hadith';
 import NAWAWI from '../data/nawawi.json';
 import QUDSI from '../data/qudsi.json';
+import { reportMistake } from '../report';
 
 export const dayIndex = (n, date = new Date()) => Math.floor((date.getTime() - date.getTimezoneOffset() * 60000) / 86400000) % n;
 export const hadithOfDay = (date) => DAILY_HADITH[dayIndex(DAILY_HADITH.length, date)];
@@ -63,6 +64,10 @@ export default function Hadith({ onBack }) {
           </View>
           <Feather name="external-link" size={16} color={C.primary} />
         </Pressable>
+        <Pressable onPress={() => reportMistake(open.book === 'nawawi' ? 'Forty Hadith of an-Nawawi' : 'Forty Hadith Qudsi', `No. ${open.i + 1}`, text.slice(0, 400))} hitSlop={6} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'center', marginBottom: 14 }}>
+          <Feather name="flag" size={13} color={C.faint} />
+          <Text style={{ fontFamily: F.m, fontSize: 12.5, color: C.faint }}>Report a mistake</Text>
+        </Pressable>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Pressable disabled={open.i === 0} onPress={() => setOpen({ ...open, i: open.i - 1 })} style={{ flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: 14, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, opacity: open.i === 0 ? 0.4 : 1 }}>
             <Text style={{ fontFamily: F.s, color: C.text }}>Previous</Text>
@@ -96,6 +101,9 @@ export default function Hadith({ onBack }) {
               <Text style={{ flex: 1, fontFamily: F.r, fontSize: 12.5, color: 'rgba(255,255,255,0.8)' }}>{src}</Text>
               <Pressable onPress={() => Share.share({ message: `The Prophet ﷺ said: “${h}”\n${src}\n\nShared from Huda` }).catch(() => {})} hitSlop={10}>
                 <Feather name="share-2" size={18} color="#fff" />
+              </Pressable>
+              <Pressable onPress={() => reportMistake('Hadith of the Day', src, h)} hitSlop={10} style={{ marginLeft: 14 }} accessibilityLabel="Report a mistake">
+                <Feather name="flag" size={17} color="rgba(255,255,255,0.85)" />
               </Pressable>
             </View>
           </Hero>

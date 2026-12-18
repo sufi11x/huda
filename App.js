@@ -13,7 +13,7 @@ import { C, F, setTextScale, shadow } from './ui';
 import { useSettings } from './store';
 import { methodForCountry, madhabForCountry, deviceTz } from './prayer';
 import * as Loc from './loc';
-import { setupChannels, reschedule, registerBackground } from './notify';
+import { setupChannels, reschedule, registerBackground, rescheduleIfStale } from './notify';
 import * as Notifications from 'expo-notifications';
 import Onboarding, { LocationGate } from './screens/Onboarding';
 import Home from './screens/Home';
@@ -183,11 +183,18 @@ function Main() {
   useEffect(() => {
     if (s?.onboarded) checkLocation(true);
   }, [s?.onboarded]);
+  // coming back to the app: check for travel, and top up alerts if the plan is old
+  const cfgRef = useRef(null);
   useEffect(() => {
-    const sub = AppState.addEventListener('change', (st) => st === 'active' && checkLocation(true));
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st !== 'active') return;
+      checkLocation(true);
+      if (cfgRef.current) rescheduleIfStale(cfgRef.current, 6);
+    });
     return () => sub.remove();
   }, [checkLocation]);
 
+  cfgRef.current = cfg;
   // ── alerts: re-plan whenever anything that changes the times changes
   useEffect(() => {
     setupChannels().catch(() => {});

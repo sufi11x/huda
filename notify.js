@@ -154,3 +154,46 @@ export async function registerBackground() {
     if (!(await TaskManager.isTaskRegisteredAsync(TASK))) await BackgroundTask.registerTaskAsync(TASK, { minimumInterval: 12 * 60 });
   } catch (e) {}
 }
+
+// ── reliability: is anything on the phone stopping alerts from arriving on time?
+export async function batteryRestricted() {
+  if (Platform.OS !== 'android') return false;
+  try {
+    const Battery = require('expo-battery');
+    return await Battery.isBatteryOptimizationEnabledAsync();
+  } catch (e) {
+    return false;
+  }
+}
+// opens the phone's battery optimisation list (Huda → Don't optimise / Unrestricted)
+export async function openBatterySettings() {
+  try {
+    const IntentLauncher = require('expo-intent-launcher');
+    await IntentLauncher.startActivityAsync(IntentLauncher.ActivityAction.IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+  } catch (e) {
+    const { Linking } = require('react-native');
+    Linking.openSettings().catch(() => {});
+  }
+}
+export async function reliability() {
+  const [notifs, exact, battery] = await Promise.all([notifPermission(false), exactAlarmAllowed(), batteryRestricted()]);
+  return { notifs, exact, battery, ok: notifs && exact && !battery };
+}
+// a test adhan alert in 10 seconds, delivered the same way as real ones
+export async function testAlert() {
+  if (!(await notifPermission(true))) return false;
+  await Notifications.scheduleNotificationAsync({
+    content: { title: 'Test alert from Huda', body: 'If you can see and hear this, your prayer alerts are working.', sound: 'default', data: { huda: 'test' } },
+    trigger: Platform.OS === 'android'
+      ? { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(Date.now() + 10000), channelId: 'adhan', delivery: 'alarmClock' }
+      : { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(Date.now() + 10000) },
+  });
+  return true;
+}
+// re-plan if the last plan is older than `hours`
+export async function rescheduleIfStale(cfg, hours = 6) {
+  try {
+    const at = Number((await AsyncStorage.getItem('huda:scheduledAt')) || 0);
+    if (Date.now() - at > hours * 3600000) await reschedule(cfg);
+  } catch (e) {}
+}
