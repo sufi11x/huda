@@ -118,5 +118,19 @@ back
 tap "Today"
 tap "Other days"
 back
+# --- ads: emulators get Google test ads automatically ---
+tap "Home"
+for i in 1 2 3 4; do adb shell input swipe 540 1800 540 300 400; sleep 1; done
+sleep 8; shot home-ad; alive "home ad" || exit 0
+tap "More"
+for i in 1 2 3; do adb shell input swipe 540 1800 540 300 400; sleep 1; done
+sleep 8; shot more-ad; alive "more ad" || exit 0
+adb shell input swipe 540 600 540 1800 400; sleep 1
+tap "Zakat and sadaqah"
+back
+sleep 6; shot interstitial; alive "interstitial" || exit 0
+adb logcat -d | grep -i "ads\|admob" | tail -80 > out/ads-log.txt
+back
+sleep 3; shot after-interstitial; alive "after interstitial" || exit 0
 echo "finished" >> out/result.txt
 adb logcat -d > out/logcat-all.txt
