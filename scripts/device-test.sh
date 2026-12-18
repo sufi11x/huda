@@ -119,9 +119,12 @@ tap "Today"
 tap "Other days"
 back
 # --- ads: emulators get Google test ads automatically ---
-tap "Home"
+adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1 || adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+sleep 5; shot reopened
+tap "Today"
 for i in 1 2 3 4; do adb shell input swipe 540 1800 540 300 400; sleep 1; done
 sleep 8; shot home-ad; alive "home ad" || exit 0
+adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1; sleep 2
 tap "More"
 for i in 1 2 3; do adb shell input swipe 540 1800 540 300 400; sleep 1; done
 sleep 8; shot more-ad; alive "more ad" || exit 0
