@@ -602,4 +602,103 @@ export const HAJJ = {
   ],
 };
 
-export const GUIDES = { wudu: WUDU, prayer: PRAYER, eid: EID, umrah: UMRAH, hajj: HAJJ };
+
+export const WITR = {
+  key: 'witr',
+  title: 'Witr prayer',
+  arabic: 'صلاة الوتر',
+  intro: 'Witr is the odd-numbered prayer that closes the night, prayed after Isha. The Prophet ﷺ never left it, even when travelling. This guide shows the common way of three rakahs.',
+  hadith: { text: 'Make Witr the last of your prayers at night.', source: 'Sahih al-Bukhari 998; Sahih Muslim 751' },
+  steps: [
+    {
+      title: 'Know its time',
+      icon: 'moon',
+      body: 'Witr is prayed any time after Isha until Fajr begins. If you trust yourself to wake up, the last part of the night is best; otherwise pray it before you sleep.',
+      source: 'Sunan Abi Dawud 1418; Sahih Muslim 755',
+    },
+    {
+      title: 'Intention',
+      posture: 'Standing',
+      icon: 'heart',
+      body: 'Stand facing the Qibla and intend in your heart to pray Witr, three rakahs. Then say “Allahu Akbar”, raising your hands, as in any prayer.',
+      source: 'Sahih al-Bukhari 1',
+    },
+    {
+      title: 'First rakah',
+      posture: 'Standing',
+      icon: 'book-open',
+      body: 'Recite Al-Fatiha, then Surah Al-A‘la (Sabbih isma rabbika al-a‘la), then bow and prostrate as normal.',
+      source: 'Sunan Abi Dawud 1423',
+    },
+    {
+      title: 'Second rakah',
+      posture: 'Sitting',
+      icon: 'pause',
+      body: 'Recite Al-Fatiha, then Surah Al-Kafirun. After the two prostrations, sit for the tashahhud. Two ways are narrated: end with salam here and then pray the third rakah on its own, or stand up for the third rakah without salam. Follow your imam or what you were taught.',
+      source: 'Sahih al-Bukhari 991; Sunan Abi Dawud 1423',
+    },
+    {
+      title: 'Third rakah',
+      posture: 'Standing',
+      icon: 'book-open',
+      body: 'Recite Al-Fatiha, then Surah Al-Ikhlas. Sometimes the Prophet ﷺ also recited Al-Falaq and An-Nas.',
+      source: 'Sunan Abi Dawud 1423, 1424',
+    },
+    {
+      title: 'The qunut dua',
+      posture: 'Standing',
+      icon: 'sun',
+      body: 'Raise your hands and make the qunut dua that the Prophet ﷺ taught his grandson al-Hasan. Many say it after the recitation, before bowing (saying “Allahu Akbar” first); others say it after rising from bowing. Both are accepted.',
+      arabic: 'اللَّهُمَّ اهْدِنِي فِيمَنْ هَدَيْتَ، وَعَافِنِي فِيمَنْ عَافَيْتَ، وَتَوَلَّنِي فِيمَنْ تَوَلَّيْتَ، وَبَارِكْ لِي فِيمَا أَعْطَيْتَ، وَقِنِي شَرَّ مَا قَضَيْتَ، فَإِنَّكَ تَقْضِي وَلَا يُقْضَى عَلَيْكَ، وَإِنَّهُ لَا يَذِلُّ مَنْ وَالَيْتَ، تَبَارَكْتَ رَبَّنَا وَتَعَالَيْتَ',
+      translit: 'Allāhummah-dinī fīman hadayt, wa ‘āfinī fīman ‘āfayt, wa tawallanī fīman tawallayt, wa bārik lī fīmā a‘ṭayt, wa qinī sharra mā qaḍayt, fa innaka taqḍī wa lā yuqḍā ‘alayk, wa innahū lā yadhillu man wālayt, tabārakta rabbanā wa ta‘ālayt',
+      meaning: 'O Allah, guide me among those You have guided, grant me well-being among those You have granted well-being, take care of me among those You take care of, bless me in what You have given, and protect me from the evil of what You have decreed. For You decree and nothing is decreed against You. The one You befriend is never humbled. Blessed are You, our Lord, and Exalted.',
+      source: 'Sunan Abi Dawud 1425; Jami‘ at-Tirmidhi 464; Sunan Ibn Majah 1182',
+      extraLabel: 'Also widely recited, reported from Umar ibn al-Khattab (common in South Asia):',
+      extra: {
+        arabic: 'اللَّهُمَّ إِنَّا نَسْتَعِينُكَ وَنَسْتَغْفِرُكَ، وَنُؤْمِنُ بِكَ وَنَتَوَكَّلُ عَلَيْكَ، وَنُثْنِي عَلَيْكَ الْخَيْرَ، وَنَشْكُرُكَ وَلَا نَكْفُرُكَ، وَنَخْلَعُ وَنَتْرُكُ مَنْ يَفْجُرُكَ، اللَّهُمَّ إِيَّاكَ نَعْبُدُ، وَلَكَ نُصَلِّي وَنَسْجُدُ، وَإِلَيْكَ نَسْعَى وَنَحْفِدُ، وَنَرْجُو رَحْمَتَكَ، وَنَخْشَى عَذَابَكَ، إِنَّ عَذَابَكَ بِالْكُفَّارِ مُلْحِقٌ',
+        translit: 'Allāhumma innā nasta‘īnuka wa nastaghfiruk, wa nu’minu bika wa natawakkalu ‘alayk, wa nuthnī ‘alaykal-khayr, wa nashkuruka wa lā nakfuruk, wa nakhla‘u wa natruku man yafjuruk. Allāhumma iyyāka na‘bud, wa laka nuṣallī wa nasjud, wa ilayka nas‘ā wa naḥfid, wa narjū raḥmatak, wa nakhshā ‘adhābak, inna ‘adhābaka bil-kuffāri mulḥiq',
+        meaning: 'O Allah, we seek Your help and Your forgiveness, we believe in You and rely on You, we praise You with all good, we thank You and are not ungrateful to You, and we leave whoever disobeys You. O Allah, You alone we worship, to You we pray and prostrate, to You we hasten and strive. We hope for Your mercy and fear Your punishment; surely Your punishment will reach the disbelievers.',
+        source: 'Musannaf Ibn Abi Shaybah; as-Sunan al-Kubra al-Bayhaqi',
+      },
+    },
+    {
+      title: 'Complete the prayer',
+      posture: 'Sitting',
+      icon: 'log-out',
+      body: 'Bow and prostrate as normal, then sit for the final tashahhud, send blessings on the Prophet ﷺ, supplicate, and end with salam to the right and left.',
+      source: 'Sahih al-Bukhari 831, 3370',
+    },
+    {
+      title: 'After Witr',
+      icon: 'star',
+      times: 3,
+      body: 'After the salam, say this three times, raising your voice a little on the third.',
+      arabic: 'سُبْحَانَ الْمَلِكِ الْقُدُّوسِ',
+      translit: 'Subḥānal-Malikil-Quddūs',
+      meaning: 'Glory be to the King, the Most Pure.',
+      source: 'Sunan Abi Dawud 1430; Sunan an-Nasa’i 1699',
+    },
+  ],
+  extras: [
+    {
+      title: 'Other ways to pray Witr',
+      icon: 'layers',
+      items: [
+        'One rakah on its own is enough: “Witr is one rakah at the end of the night” (Sahih Muslim 752).',
+        'You may also pray five, seven or more, always an odd number (Sunan Abi Dawud 1422).',
+        'If you pray Tahajjud, make Witr the last prayer of your night (Sahih al-Bukhari 998).',
+      ],
+    },
+    {
+      title: 'Good to know',
+      icon: 'info',
+      items: [
+        'If you sleep through Witr or forget it, pray it when you wake up or remember (Sunan Abi Dawud 1431).',
+        'Do not pray Witr twice in one night (Sunan Abi Dawud 1439; Jami‘ at-Tirmidhi 470).',
+        'The Prophet ﷺ prayed Witr even while travelling (Sahih al-Bukhari 999).',
+      ],
+    },
+  ],
+};
+
+export const GUIDES = { wudu: WUDU, prayer: PRAYER, witr: WITR, eid: EID, umrah: UMRAH, hajj: HAJJ };

@@ -1,19 +1,21 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { C, F, NUM, Screen, Card, Label, Row } from '../ui';
+import { C, F, NUM, Screen, Card, Label, Row, Hero, Tap, shadow, GOLD_GRAD } from '../ui';
 import { todayKey, prayedCount, readStreak } from '../habits';
 import { nowWhich, listFor } from './Adhkar';
 
 function Tile({ icon, title, sub, onPress, tint = C.primary, soft = C.primarySoft }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => ({ width: '48%', flexGrow: 1, backgroundColor: C.card, borderRadius: 20, borderWidth: 1, borderColor: C.line, padding: 16, transform: [{ scale: pressed ? 0.98 : 1 }] })}>
+    <View style={{ width: '48%', flexGrow: 1 }}>
+    <Tap onPress={onPress} style={{ backgroundColor: C.card, borderRadius: 20, borderWidth: 1, borderColor: '#EEEAE1', padding: 16, ...shadow }}>
       <View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: soft, alignItems: 'center', justifyContent: 'center' }}>
         <Feather name={icon} size={20} color={tint} />
       </View>
       <Text style={{ fontFamily: F.s, fontSize: 15.5, color: C.text, marginTop: 12 }}>{title}</Text>
       {!!sub && <Text style={{ fontFamily: F.r, fontSize: 12.5, color: C.sub, marginTop: 2 }} numberOfLines={1}>{sub}</Text>}
-    </Pressable>
+    </Tap>
+    </View>
   );
 }
 
@@ -30,8 +32,7 @@ export default function Worship({ s, cfg, push }) {
   return (
     <Screen title="Worship" sub="Remember Allah, and He will remember you">
       {/* what to do right now */}
-      <Pressable onPress={() => push('adhkar', { initial: which })} style={({ pressed }) => ({ backgroundColor: finished ? C.card : C.primary, borderRadius: 24, padding: 20, marginBottom: 14, borderWidth: finished ? 1 : 0, borderColor: C.line, overflow: 'hidden', transform: [{ scale: pressed ? 0.99 : 1 }] })}>
-        {!finished && <View style={{ position: 'absolute', right: -30, top: -30, width: 140, height: 140, borderRadius: 70, borderWidth: 22, borderColor: 'rgba(255,255,255,0.06)' }} />}
+      <Hero onPress={() => push('adhkar', { initial: which })} colors={finished ? GOLD_GRAD : undefined}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Feather name={which === 'morning' ? 'sunrise' : 'sunset'} size={16} color={finished ? C.primary : '#E3C27A'} />
           <Text style={{ fontFamily: F.s, fontSize: 13, color: finished ? C.primary : '#E3C27A' }}>{finished ? 'Completed today' : 'Now is the time for'}</Text>
@@ -45,24 +46,25 @@ export default function Worship({ s, cfg, push }) {
             <View style={{ width: `${(done / list.length) * 100}%`, height: 6, backgroundColor: '#E3C27A' }} />
           </View>
         )}
-      </Pressable>
+      </Hero>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-        <Tile icon={which === 'morning' ? 'sunset' : 'sunrise'} title={which === 'morning' ? 'Evening adhkar' : 'Morning adhkar'} sub={log[which === 'morning' ? 'evening' : 'morning'] ? 'Done today' : 'Tap to open'} onPress={() => push('adhkar', { initial: which === 'morning' ? 'evening' : 'morning' })} />
-        <Tile icon="heart" title="Duas" sub="For every moment" onPress={() => push('duas')} />
-        <Tile icon="circle" title="Tasbih" sub={`${(s.tasbih?.total || 0).toLocaleString('en-US')} in total`} onPress={() => push('tasbih')} />
-        <Tile icon="check-square" title="Trackers" sub={`${pc}/5 prayers today`} onPress={() => push('tracker')} />
+        <Tile tint={C.amber} soft={C.amberSoft} icon={which === 'morning' ? 'sunset' : 'sunrise'} title={which === 'morning' ? 'Evening adhkar' : 'Morning adhkar'} sub={log[which === 'morning' ? 'evening' : 'morning'] ? 'Done today' : 'Tap to open'} onPress={() => push('adhkar', { initial: which === 'morning' ? 'evening' : 'morning' })} />
+        <Tile icon="heart" title="Duas" sub="For every moment" onPress={() => push('duas')} tint={C.rose} soft={C.roseSoft} />
+        <Tile icon="circle" title="Tasbih" sub={`${(s.tasbih?.total || 0).toLocaleString('en-US')} in total`} onPress={() => push('tasbih')} tint={C.indigo} soft={C.indigoSoft} />
+        <Tile icon="check-square" title="Trackers" sub={`${pc}/5 prayers today`} onPress={() => push('tracker')} tint={C.teal} soft={C.tealSoft} />
         <Tile icon="star" title="99 Names" sub="Al-Asma’ al-Husna" onPress={() => push('names')} tint={C.gold} soft={C.goldSoft} />
         <Tile icon="message-square" title="Hadith" sub="Daily, Nawawi, Qudsi" onPress={() => push('hadith')} tint={C.gold} soft={C.goldSoft} />
       </View>
 
       <Label>Learn step by step</Label>
       <Card style={{ paddingVertical: 2 }}>
-        <Row icon="droplet" title="Learn Wudu" sub="With the duas" onPress={() => push('learn', { guide: 'wudu' })} />
+        <Row icon="droplet" iconColor={C.teal} iconBg={C.tealSoft} title="Learn Wudu" sub="With the duas" onPress={() => push('learn', { guide: 'wudu' })} />
         <Row icon="user" title="Learn Prayer" sub="Every position and recitation" onPress={() => push('learn', { guide: 'prayer' })} />
-        <Row icon="gift" title="Eid prayer" sub="Eid al-Fitr and Eid al-Adha" onPress={() => push('learn', { guide: 'eid' })} />
-        <Row icon="rotate-ccw" title="Umrah guide" sub="Ihram, tawaf, sa‘i" onPress={() => push('learn', { guide: 'umrah' })} />
-        <Row icon="map" title="Hajj guide" sub="Day by day" onPress={() => push('learn', { guide: 'hajj' })} last />
+        <Row icon="moon" iconColor={C.indigo} iconBg={C.indigoSoft} title="Witr prayer" sub="The night prayer, with the qunut dua" onPress={() => push('learn', { guide: 'witr' })} />
+        <Row icon="gift" iconColor={C.gold} iconBg={C.goldSoft} title="Eid prayer" sub="Eid al-Fitr and Eid al-Adha" onPress={() => push('learn', { guide: 'eid' })} />
+        <Row icon="rotate-ccw" iconColor={C.amber} iconBg={C.amberSoft} title="Umrah guide" sub="Ihram, tawaf, sa‘i" onPress={() => push('learn', { guide: 'umrah' })} />
+        <Row icon="map" iconColor={C.rose} iconBg={C.roseSoft} title="Hajj guide" sub="Day by day" onPress={() => push('learn', { guide: 'hajj' })} last />
       </Card>
     </Screen>
   );

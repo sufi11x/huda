@@ -3,7 +3,7 @@ import { View, Text, Pressable, ScrollView } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
-import { C, F, NUM, Screen, Card, Label, Button, fs } from '../ui';
+import { C, F, NUM, Screen, Card, Label, Button, fs, Hero } from '../ui';
 import { GUIDES } from '../data/learn';
 
 const POSTURE_ICON = { Standing: 'arrow-up', Bowing: 'corner-right-down', Prostrating: 'corner-left-down', Sitting: 'pause' };
@@ -37,7 +37,7 @@ function StepBody({ st }) {
       {!!st.after && <Text style={{ fontFamily: F.m, fontSize: 15, color: C.text, marginTop: 12 }}>{st.after}</Text>}
       {!!st.extra && (
         <>
-          <Text style={{ fontFamily: F.s, fontSize: 13, color: C.sub, marginTop: 16 }}>It is also narrated to add:</Text>
+          <Text style={{ fontFamily: F.s, fontSize: 13, color: C.sub, marginTop: 16 }}>{st.extraLabel || 'It is also narrated to add:'}</Text>
           <Recite {...st.extra} />
         </>
       )}
@@ -119,14 +119,14 @@ export default function Learn({ guide, onBack, push, setTab }) {
 
   return (
     <Screen title={g.title} onBack={onBack}>
-      <Card style={{ backgroundColor: C.primary, borderColor: C.primary, paddingVertical: 22 }}>
+      <Hero style={{ paddingVertical: 22 }}>
         <Text style={{ fontFamily: F.a, fontSize: 34, color: '#fff', textAlign: 'right' }}>{g.arabic}</Text>
         <Text style={{ fontFamily: F.r, fontSize: 15, lineHeight: 23, color: 'rgba(255,255,255,0.92)', marginTop: 6 }}>{g.intro}</Text>
         <View style={{ marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.2)' }}>
           <Text style={{ fontFamily: F.m, fontSize: 14, fontStyle: 'italic', color: '#fff' }}>“{g.hadith.text}”</Text>
           <Text style={{ fontFamily: F.r, fontSize: 12, color: 'rgba(255,255,255,0.7)', marginTop: 3 }}>{g.hadith.source}</Text>
         </View>
-      </Card>
+      </Hero>
 
       {done && (
         <Card style={{ flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: C.goldSoft, borderColor: '#EADFC6' }}>
@@ -179,6 +179,16 @@ export default function Learn({ guide, onBack, push, setTab }) {
                 <Text style={{ flex: 1, fontFamily: F.r, fontSize: 12.5, color: C.sub, textAlign: 'right' }}>Recited {how}</Text>
               </View>
             ))}
+          </Card>
+          <Card onPress={() => push('learn', { guide: 'witr' })} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.indigoSoft, borderColor: '#D9DEF2' }}>
+            <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}>
+              <Feather name="moon" size={19} color={C.indigo} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontFamily: F.s, fontSize: 15, color: C.text }}>After Isha: Witr</Text>
+              <Text style={{ fontFamily: F.r, fontSize: 12.5, color: C.sub, marginTop: 2 }}>1 or 3 rakahs, with the qunut dua. Learn step by step</Text>
+            </View>
+            <Feather name="chevron-right" size={18} color={C.indigo} />
           </Card>
           <Text style={{ fontFamily: F.r, fontSize: 12.5, color: C.sub, marginHorizontal: 6, lineHeight: 18 }}>
             These are the obligatory (fard) rakahs. “Aloud” applies when leading or praying alone; behind an imam you listen.

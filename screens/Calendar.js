@@ -7,10 +7,10 @@ import { arabicNumber } from '../quran';
 import { AdBanner } from '../ads';
 
 const KIND = {
-  eid: { color: '#1D6B56', bg: '#1D6B56', fg: '#fff', label: 'Eid' },
-  fast: { color: '#B48A3C', bg: '#F6EEDC', fg: '#8A6A2C', label: 'Sunnah fast' },
-  night: { color: '#4C5FA8', bg: '#E8EBF7', fg: '#3B4C8C', label: 'Special night' },
-  season: { color: '#1D6B56', bg: '#E5F0EA', fg: '#1D6B56', label: 'Blessed days' },
+  eid: { color: '#C9952F', bg: '#C9952F', fg: '#fff', label: 'Eid' },
+  fast: { color: '#1D6B56', bg: '#E5F0EA', fg: '#155443', label: 'Sunnah fast' },
+  night: { color: '#7A4FA3', bg: '#F0E8F7', fg: '#5F3A85', label: 'Special night' },
+  season: { color: '#2F78B8', bg: '#E3EEF8', fg: '#225E93', label: 'Blessed days' },
   info: { color: '#9AA29E', bg: '#F1EEE6', fg: '#5E6A66', label: '' },
 };
 const WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];

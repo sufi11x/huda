@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, Pressable, ScrollView } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { C, F, NUM, Screen, Card, Hint } from '../ui';
+import { C, F, NUM, Screen, Card, Hint, Hero, LiveDot, Tap, shadow } from '../ui';
 import { current, hijri, fmtTime, fmtDate, untilText, endOf, PRAYERS, SALAH, LABEL, ARABIC, METHODS } from '../prayer';
 import { RamadanCard } from './Ramadan';
 import { surah, SURAHS } from '../quran';
@@ -109,6 +109,9 @@ export default function Home({ s, cfg, now, push, setTab, update }) {
     { key: 'quran', title: `Read ${goal} ayahs of Quran`, meta: `${Math.min(read, goal)}/${goal}`, done: read >= goal, go: () => (s.quran.last ? push('reader', { n: s.quran.last.s, start: s.quran.last.a }) : setTab('quran')) },
   ];
   const goalsDone = goals.filter((g) => g.done).length;
+  // how far we are from the last prayer time to the next one
+  const prevAt = [...PRAYERS].reverse().map((k) => today[k]).find((d) => d <= now);
+  const windowPct = prevAt ? Math.min(1, Math.max(0, (now - prevAt) / (next.at - prevAt))) : 0;
 
   return (
     <Screen
@@ -129,9 +132,11 @@ export default function Home({ s, cfg, now, push, setTab, update }) {
       </Pressable>
 
       {/* next prayer */}
-      <View style={{ backgroundColor: C.primary, borderRadius: 24, padding: 20, marginBottom: 14, overflow: 'hidden' }}>
-        <View style={{ position: 'absolute', right: -40, top: -40, width: 170, height: 170, borderRadius: 85, borderWidth: 26, borderColor: 'rgba(255,255,255,0.06)' }} />
-        <Text style={{ fontFamily: F.m, color: 'rgba(255,255,255,0.75)', fontSize: 13 }}>Next prayer</Text>
+      <Hero>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <LiveDot />
+          <Text style={{ fontFamily: F.m, color: 'rgba(255,255,255,0.8)', fontSize: 13 }}>Next prayer</Text>
+        </View>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 4 }}>
           <View>
             <Text style={{ fontFamily: F.x, color: '#fff', fontSize: 34, letterSpacing: -0.6 }}>{LABEL[next.name]}</Text>
@@ -139,7 +144,9 @@ export default function Home({ s, cfg, now, push, setTab, update }) {
           </View>
           <Text style={{ fontFamily: F.a, color: 'rgba(255,255,255,0.9)', fontSize: 34 }}>{ARABIC[next.name]}</Text>
         </View>
-        <View style={{ height: 1, backgroundColor: 'rgba(255,255,255,0.15)', marginVertical: 14 }} />
+        <View style={{ height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.14)', marginVertical: 14, overflow: 'hidden' }}>
+          <View style={{ width: `${Math.round(windowPct * 100)}%`, height: 5, borderRadius: 3, backgroundColor: '#E3C27A' }} />
+        </View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <View>
             <Text style={{ fontFamily: F.r, color: 'rgba(255,255,255,0.7)', fontSize: 12 }}>Begins in</Text>
@@ -159,7 +166,7 @@ export default function Home({ s, cfg, now, push, setTab, update }) {
             <Feather name="check" size={18} color="#fff" />
           </Pressable>
         )}
-      </View>
+      </Hero>
 
       {/* Ramadan mode: suhoor and iftar countdown */}
       {h.m === 9 && <RamadanCard info={info} now={now} day={h.d} t={t} />}
@@ -255,15 +262,19 @@ export default function Home({ s, cfg, now, push, setTab, update }) {
       {/* quick actions */}
       <View style={{ flexDirection: 'row', gap: 10, marginBottom: 14 }}>
         {[
-          ['compass', 'Qibla', () => setTab('qibla')],
-          ['circle', 'Tasbih', () => push('tasbih')],
-          ['heart', 'Duas', () => push('duas')],
-          ['book-open', s.quran.last ? 'Continue' : 'Quran', () => (s.quran.last ? push('reader', { n: s.quran.last.s, start: s.quran.last.a }) : setTab('quran'))],
-        ].map(([icon, label, on]) => (
-          <Pressable key={label} onPress={on} style={({ pressed }) => ({ flex: 1, backgroundColor: C.card, borderRadius: 16, borderWidth: 1, borderColor: C.line, paddingVertical: 14, alignItems: 'center', gap: 6, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
-            <Feather name={icon} size={20} color={C.primary} />
-            <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text }}>{label}</Text>
-          </Pressable>
+          ['compass', 'Qibla', () => setTab('qibla'), C.teal, C.tealSoft],
+          ['circle', 'Tasbih', () => push('tasbih'), C.indigo, C.indigoSoft],
+          ['heart', 'Duas', () => push('duas'), C.rose, C.roseSoft],
+          ['book-open', s.quran.last ? 'Continue' : 'Quran', () => (s.quran.last ? push('reader', { n: s.quran.last.s, start: s.quran.last.a }) : setTab('quran')), C.primary, C.primarySoft],
+        ].map(([icon, label, on, col, soft]) => (
+          <View key={label} style={{ flex: 1 }}>
+            <Tap onPress={on} style={{ backgroundColor: C.card, borderRadius: 18, borderWidth: 1, borderColor: '#EEEAE1', paddingVertical: 14, alignItems: 'center', gap: 7, ...shadow }}>
+              <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: soft, alignItems: 'center', justifyContent: 'center' }}>
+                <Feather name={icon} size={19} color={col} />
+              </View>
+              <Text style={{ fontFamily: F.s, fontSize: 12.5, color: C.text }}>{label}</Text>
+            </Tap>
+          </View>
         ))}
       </View>
 

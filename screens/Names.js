@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, Pressable, TextInput, FlatList } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { C, F, NUM, Screen, Sheet } from '../ui';
+import { C, F, NUM, Screen, Sheet, Hero } from '../ui';
 import { NAMES } from '../data/names';
 
 export default function Names({ onBack }) {
@@ -25,12 +25,12 @@ export default function Names({ onBack }) {
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
           <>
-            <View style={{ backgroundColor: C.primary, borderRadius: 20, padding: 18, marginBottom: 4 }}>
+            <Hero style={{ padding: 18 }}>
               <Text style={{ fontFamily: F.m, fontSize: 14, fontStyle: 'italic', color: '#fff', lineHeight: 21 }}>
                 “Allah has ninety-nine names. Whoever learns them and acts by them will enter Paradise.”
               </Text>
               <Text style={{ fontFamily: F.r, fontSize: 12, color: 'rgba(255,255,255,0.75)', marginTop: 4 }}>Sahih al-Bukhari 2736; Sahih Muslim 2677</Text>
-            </View>
+            </Hero>
             <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: C.card, borderRadius: 14, borderWidth: 1, borderColor: C.line, paddingHorizontal: 12, marginVertical: 8 }}>
               <Feather name="search" size={17} color={C.faint} />
               <TextInput value={q} onChangeText={setQ} placeholder="Search a name or meaning" placeholderTextColor={C.faint} style={{ flex: 1, fontFamily: F.m, fontSize: 15, color: C.text, paddingVertical: 11, paddingHorizontal: 10 }} />

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, Text, Pressable, ScrollView } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { View, Text, Pressable, ScrollView, Animated, Easing } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Feather } from '@expo/vector-icons';
 import { C, F, NUM, Screen } from '../ui';
@@ -21,9 +21,24 @@ export default function Tasbih({ s, update, onBack }) {
   const set = (patch) => update((x) => ({ tasbih: { ...x.tasbih, ...patch } }));
   const p = PHRASES[t.phrase] || PHRASES[0];
   const [pulse, setPulse] = useState(false);
+  const sq = useRef(new Animated.Value(1)).current; // circle squeeze
+  const pop = useRef(new Animated.Value(1)).current; // number pop
+  const ring = useRef(new Animated.Value(0)).current; // ripple
+  const glow = useRef(new Animated.Value(0)).current; // round complete
+  const animate = (roundDone) => {
+    pop.setValue(1.14);
+    Animated.spring(pop, { toValue: 1, useNativeDriver: true, speed: 30, bounciness: 8 }).start();
+    ring.setValue(0);
+    Animated.timing(ring, { toValue: 1, duration: 650, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+    if (roundDone) {
+      glow.setValue(1);
+      Animated.timing(glow, { toValue: 0, duration: 1100, useNativeDriver: true }).start();
+    }
+  };
   const tap = () => {
     const count = t.count + 1;
     const done = t.target > 0 && count % t.target === 0;
+    animate(done);
     if (done) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     else Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     set({ count, total: (t.total || 0) + 1 });
@@ -52,10 +67,18 @@ export default function Tasbih({ s, update, onBack }) {
       </View>
 
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        <Pressable onPress={tap} style={{ width: 250, height: 250, borderRadius: 125, alignItems: 'center', justifyContent: 'center', backgroundColor: C.card, borderWidth: 10, borderColor: C.primarySoft, transform: [{ scale: pulse ? 0.985 : 1 }] }}>
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', width: 250, height: 250, borderRadius: 125, borderWidth: 2, borderColor: C.primary, opacity: ring.interpolate({ inputRange: [0, 1], outputRange: [0.35, 0] }), transform: [{ scale: ring.interpolate({ inputRange: [0, 1], outputRange: [1, 1.28] }) }] }} />
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', width: 290, height: 290, borderRadius: 145, backgroundColor: '#E3C27A', opacity: glow.interpolate({ inputRange: [0, 1], outputRange: [0, 0.35] }) }} />
+        <Pressable
+          onPress={tap}
+          onPressIn={() => Animated.spring(sq, { toValue: 0.96, useNativeDriver: true, speed: 50, bounciness: 0 }).start()}
+          onPressOut={() => Animated.spring(sq, { toValue: 1, useNativeDriver: true, speed: 24, bounciness: 6 }).start()}
+        >
+        <Animated.View style={{ width: 250, height: 250, borderRadius: 125, alignItems: 'center', justifyContent: 'center', backgroundColor: C.card, borderWidth: 10, borderColor: C.primarySoft, elevation: 6, shadowColor: '#1D6B56', shadowOpacity: 0.15, shadowRadius: 20, shadowOffset: { width: 0, height: 6 }, transform: [{ scale: sq }] }}>
           <View style={{ position: 'absolute', top: -10, left: -10, right: -10, bottom: -10, borderRadius: 135, borderWidth: 10, borderColor: 'transparent', borderTopColor: progress > 0 ? C.primary : 'transparent', borderRightColor: progress > 0.25 ? C.primary : 'transparent', borderBottomColor: progress > 0.5 ? C.primary : 'transparent', borderLeftColor: progress > 0.75 ? C.primary : 'transparent', transform: [{ rotate: '45deg' }] }} />
-          <Text style={{ fontFamily: F.x, fontSize: 64, color: C.text, ...NUM }}>{t.target > 0 ? t.count % t.target || (t.count > 0 ? t.target : 0) : t.count}</Text>
+          <Animated.Text style={{ fontFamily: F.x, fontSize: 64, color: C.text, ...NUM, transform: [{ scale: pop }] }}>{t.target > 0 ? t.count % t.target || (t.count > 0 ? t.target : 0) : t.count}</Animated.Text>
           <Text style={{ fontFamily: F.m, fontSize: 13, color: C.sub }}>{t.target > 0 ? `of ${t.target}${rounds ? ` · ${rounds} round${rounds > 1 ? 's' : ''}` : ''}` : 'no limit'}</Text>
+        </Animated.View>
         </Pressable>
         <Text style={{ fontFamily: F.r, fontSize: 13, color: C.faint, marginTop: 18 }}>Tap anywhere on the circle</Text>
       </View>

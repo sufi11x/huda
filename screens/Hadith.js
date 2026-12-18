@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, Share, Linking } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { C, F, NUM, Screen, Card, Label, Segmented, fs } from '../ui';
+import { C, F, NUM, Screen, Card, Label, Segmented, fs, Hero } from '../ui';
 import { DAILY_HADITH, NAWAWI_TITLES } from '../data/hadith';
 import NAWAWI from '../data/nawawi.json';
 import QUDSI from '../data/qudsi.json';
@@ -89,7 +89,7 @@ export default function Hadith({ onBack }) {
       />
       {tab === 'today' ? (
         <>
-          <Card style={{ backgroundColor: C.primary, borderColor: C.primary, paddingVertical: 22 }}>
+          <Hero style={{ paddingVertical: 22 }}>
             <Text style={{ fontFamily: F.s, fontSize: 12.5, color: 'rgba(255,255,255,0.75)', letterSpacing: 0.5 }}>HADITH OF THE DAY</Text>
             <Text style={{ fontFamily: F.m, fontSize: fs(18), lineHeight: fs(28), color: '#fff', marginTop: 10 }}>“{h}”</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 14 }}>
@@ -98,7 +98,7 @@ export default function Hadith({ onBack }) {
                 <Feather name="share-2" size={18} color="#fff" />
               </Pressable>
             </View>
-          </Card>
+          </Hero>
           <Label>More hadith</Label>
           {DAILY_HADITH.filter(([t]) => t !== h).slice(0, 59).map(([t, s2]) => (
             <Card key={t}>

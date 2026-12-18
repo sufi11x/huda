@@ -81,7 +81,7 @@ export function QuranList({ s, push }) {
           }
           data={list}
           keyExtractor={(x) => String(x.n)}
-          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 110 }}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 150 }}
           keyboardShouldPersistTaps="handled"
           initialNumToRender={20}
           renderItem={({ item }) => (
@@ -102,7 +102,7 @@ export function QuranList({ s, push }) {
         <FlatList
           data={JUZ.map((x, i) => ({ j: i + 1, s: x[0], a: x[1] }))}
           keyExtractor={(x) => String(x.j)}
-          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 110 }}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 150 }}
           renderItem={({ item }) => (
             <Pressable onPress={() => push('reader', { n: item.s, start: item.a })} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: C.line, opacity: pressed ? 0.6 : 1 })}>
               <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
@@ -123,7 +123,7 @@ export function QuranList({ s, push }) {
         <FlatList
           data={marks}
           keyExtractor={(x) => `${x.s}:${x.a}`}
-          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 110 }}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 150 }}
           ListEmptyComponent={<Text style={{ fontFamily: F.r, color: C.sub, textAlign: 'center', marginTop: 40, lineHeight: 21 }}>No bookmarks yet.{'\n'}Tap the bookmark icon on any ayah to save it here.</Text>}
           renderItem={({ item }) => (
             <Pressable onPress={() => push('reader', { n: item.s, start: item.a })} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: C.line, gap: 12 }}>

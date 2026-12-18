@@ -9,7 +9,7 @@ import { Feather } from '@expo/vector-icons';
 import { useFonts, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold } from '@expo-google-fonts/inter';
 import { AmiriQuran_400Regular } from '@expo-google-fonts/amiri-quran';
 import { Amiri_400Regular, Amiri_700Bold } from '@expo-google-fonts/amiri';
-import { C, F, setTextScale } from './ui';
+import { C, F, setTextScale, shadow } from './ui';
 import { useSettings } from './store';
 import { methodForCountry, madhabForCountry, deviceTz } from './prayer';
 import * as Loc from './loc';
@@ -54,6 +54,46 @@ function ScreenFade({ from, children }) {
     <Animated.View style={{ flex: 1, opacity: v, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [from, 0] }) }] }}>
       {children}
     </Animated.View>
+  );
+}
+
+// Floating tab bar: the highlight slides to the chosen tab, icons lift gently.
+function TabBar({ tab, onTab, bottom }) {
+  const [w, setW] = useState(0);
+  const idx = Math.max(0, TABS.findIndex((t) => t.key === tab));
+  const x = useRef(new Animated.Value(idx)).current;
+  useEffect(() => {
+    Animated.spring(x, { toValue: idx, useNativeDriver: true, speed: 16, bounciness: 6 }).start();
+  }, [idx]);
+  const itemW = w / TABS.length;
+  return (
+    <View style={{ position: 'absolute', left: 12, right: 12, bottom: bottom + 10 }}>
+      <View
+        onLayout={(e) => setW(e.nativeEvent.layout.width)}
+        style={{ flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.97)', borderRadius: 26, paddingVertical: 8, borderWidth: 1, borderColor: '#ECE7DC', ...shadow, elevation: 8, shadowOpacity: 0.12, shadowRadius: 18 }}
+      >
+        {w > 0 && (
+          <Animated.View
+            pointerEvents="none"
+            style={{ position: 'absolute', top: 6, bottom: 6, left: 0, width: itemW, alignItems: 'center', transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [0, itemW] }) }] }}
+          >
+            <View style={{ width: itemW - 10, height: '100%', borderRadius: 20, backgroundColor: C.primarySoft }} />
+          </Animated.View>
+        )}
+        {TABS.map((t, i) => {
+          const on = t.key === tab;
+          const lift = x.interpolate({ inputRange: [i - 1, i, i + 1], outputRange: [0, -1.5, 0], extrapolate: 'clamp' });
+          return (
+            <Pressable key={t.key} onPress={() => (Haptics.selectionAsync().catch(() => {}), onTab(t.key))} style={{ flex: 1, alignItems: 'center', paddingVertical: 4 }} hitSlop={6}>
+              <Animated.View style={{ alignItems: 'center', gap: 3, transform: [{ translateY: lift }] }}>
+                <Feather name={t.icon} size={20} color={on ? C.primary : C.faint} />
+                <Text style={{ fontFamily: on ? F.s : F.m, fontSize: 11, color: on ? C.primary : C.faint }}>{t.label}</Text>
+              </Animated.View>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
   );
 }
 
@@ -248,21 +288,7 @@ function Main() {
           <Guard onReset={() => goTab('home')}>{screen}</Guard>
         </ScreenFade>
       </View>
-      {!top && (
-        <View style={{ flexDirection: 'row', backgroundColor: C.card, borderTopWidth: 1, borderTopColor: C.line, paddingBottom: insets.bottom + 6, paddingTop: 8 }}>
-          {TABS.map((t) => {
-            const on = t.key === tab;
-            return (
-              <Pressable key={t.key} onPress={() => goTab(t.key)} style={{ flex: 1, alignItems: 'center', gap: 3 }} hitSlop={6}>
-                <View style={{ paddingHorizontal: 16, paddingVertical: 4, borderRadius: 999, backgroundColor: on ? C.primarySoft : 'transparent' }}>
-                  <Feather name={t.icon} size={20} color={on ? C.primary : C.faint} />
-                </View>
-                <Text style={{ fontFamily: on ? F.s : F.m, fontSize: 11.5, color: on ? C.primary : C.faint }}>{t.label}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      )}
+      {!top && <TabBar tab={tab} onTab={goTab} bottom={insets.bottom} />}
     </View>
   );
 }
