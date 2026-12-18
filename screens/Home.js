@@ -134,7 +134,7 @@ export default function Home({ s, cfg, now, push, setTab, update }) {
       {/* next prayer */}
       <Hero>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <LiveDot />
+          <LiveDot beat={Math.floor(now.getTime() / 60000)} />
           <Text style={{ fontFamily: F.m, color: 'rgba(255,255,255,0.8)', fontSize: 13 }}>Next prayer</Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 4 }}>

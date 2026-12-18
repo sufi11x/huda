@@ -93,14 +93,15 @@ export function Hero({ children, style, colors = GRAD, onPress }) {
     </Animated.View>
   );
 }
-// pulsing live dot
-export function LiveDot({ color = '#7FE0B5' }) {
+// pulsing live dot: a few soft pulses each minute (beat), then still, to save battery
+export function LiveDot({ color = '#7FE0B5', beat = 0 }) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    const loop = Animated.loop(Animated.timing(v, { toValue: 1, duration: 1800, easing: Easing.out(Easing.quad), useNativeDriver: true }));
+    v.setValue(0);
+    const loop = Animated.loop(Animated.timing(v, { toValue: 1, duration: 1800, easing: Easing.out(Easing.quad), useNativeDriver: true }), { iterations: 3 });
     loop.start();
     return () => loop.stop();
-  }, []);
+  }, [beat]);
   return (
     <View style={{ width: 10, height: 10, alignItems: 'center', justifyContent: 'center' }}>
       <Animated.View style={{ position: 'absolute', width: 10, height: 10, borderRadius: 5, backgroundColor: color, opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.6, 0] }), transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, 2.6] }) }] }} />
