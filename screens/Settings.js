@@ -8,7 +8,7 @@ import * as Loc from '../loc';
 import { CityPicker } from './Onboarding';
 import { exactAlarmAllowed, askExactAlarms, notifPermission, batteryRestricted, openBatterySettings, testAlert } from '../notify';
 import { AppState, Platform } from 'react-native';
-import { AdBanner } from '../ads';
+import { privacyOptionsRequired, openPrivacyOptions } from '../ads';
 
 function Stepper({ value, onChange, min = -30, max = 30, suffix = '' }) {
   return (
@@ -88,6 +88,10 @@ function TimeZones({ visible, onClose, value, onPick }) {
 export default function Settings({ s, update, cfg, onBack }) {
   const [open, setOpen] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [adChoices, setAdChoices] = useState(false);
+  useEffect(() => {
+    privacyOptionsRequired().then(setAdChoices);
+  }, []);
   const [exact, setExact] = useState(true);
   const [notifs, setNotifs] = useState(true);
   const [battery, setBattery] = useState(false);
@@ -291,6 +295,7 @@ export default function Settings({ s, update, cfg, onBack }) {
       <Label>About</Label>
       <Card style={{ paddingVertical: 2 }}>
         <Row icon="info" title="Sources and credits" onPress={() => setOpen('about')} />
+        {adChoices && <Row icon="shield" title="Ad privacy choices" sub="Change how ads use your data" onPress={() => openPrivacyOptions()} />}
         <Row icon="tag" title="Version" right={<Text style={{ fontFamily: F.m, color: C.sub }}>{Constants.expoConfig?.version || '1.0.0'}</Text>} last />
       </Card>
 
@@ -321,7 +326,7 @@ export default function Settings({ s, update, cfg, onBack }) {
             ['Adhkar and duas', 'Morning and evening adhkar from the Morning and Evening Adhkar database by Seen Arabic (MIT licence). Duas from the Sunnah as gathered in Hisn al-Muslim; meanings are our own translations.'],
             ['Hadith', 'Arabic text of the Forty Hadith of an-Nawawi and Forty Hadith Qudsi from the Hadith API by Fawaz Ahmed. Hadith of the Day translations are our own.'],
             ['Guides', 'Wudu, prayer, Eid, Umrah and Hajj guides follow narrations in the Sahih collections and the Sunan, keeping to what Muslims agree on. Please learn the details from a trusted scholar.'],
-            ['Privacy', 'Your location, prayer log, reading and sadaqah history stay on your phone. Huda has no account and sends nothing to any server.'],
+            ['Privacy', 'Your location, prayer log, reading and sadaqah history stay on your phone. Huda has no account. Huda shows ads from Google AdMob, which uses your device’s advertising ID; you can reset or delete it in your phone’s Google settings.'],
           ]}
           keyExtractor={(x) => x[0]}
           renderItem={({ item }) => (
@@ -332,7 +337,6 @@ export default function Settings({ s, update, cfg, onBack }) {
           )}
         />
       </Sheet>
-      <AdBanner />
     </Screen>
   );
 }

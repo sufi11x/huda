@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, Pressable, TextInput, Alert } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { C, F, NUM, Screen, Card, Label, Segmented, Button } from '../ui';
-import { AdBanner } from '../ads';
+import { maybeShowInterstitial } from '../ads';
 
 const GOLD_NISAB_G = 85; // 20 mithqal
 const SILVER_NISAB_G = 595; // 200 dirham
@@ -185,6 +185,8 @@ function Sadaqah({ s, update }) {
 
 export default function Zakat(props) {
   const [tab, setTab] = useState('zakat');
+  // leaving the calculator is a natural break; the ad only shows if its limits allow
+  useEffect(() => () => void maybeShowInterstitial(), []);
   return (
     <Screen title="Zakat and sadaqah" onBack={props.onBack}>
       <Segmented
@@ -197,7 +199,6 @@ export default function Zakat(props) {
         style={{ marginBottom: 12 }}
       />
       {tab === 'zakat' ? <Calculator {...props} /> : <Sadaqah {...props} />}
-      <AdBanner />
     </Screen>
   );
 }

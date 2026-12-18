@@ -5,7 +5,6 @@ import * as Haptics from 'expo-haptics';
 import { Feather } from '@expo/vector-icons';
 import { C, F, NUM, Screen, Card } from '../ui';
 import { qibla, kaabaDistance } from '../prayer';
-import { AdBanner } from '../ads';
 
 const SIZE = 290;
 const norm = (d) => ((d % 360) + 360) % 360;
@@ -113,7 +112,6 @@ export default function Qibla({ s }) {
           Hold your phone flat, away from metal, magnets and electronics. Turn until the Kaaba lines up with the pointer at the top and the ring turns green.
         </Text>
       </Card>
-      <AdBanner />
     </Screen>
   );
 }

@@ -6,6 +6,7 @@ import * as Haptics from 'expo-haptics';
 import { C, F, NUM, Screen, Card, Label, Button, fs, Hero } from '../ui';
 import { GUIDES } from '../data/learn';
 import { reportMistake } from '../report';
+import { maybeShowInterstitial } from '../ads';
 
 const POSTURE_ICON = { Standing: 'arrow-up', Bowing: 'corner-right-down', Prostrating: 'corner-left-down', Sitting: 'pause' };
 
@@ -119,7 +120,7 @@ export default function Learn({ guide, onBack, push, setTab }) {
   const g = GUIDES[guide];
   const [run, setRun] = useState(null); // index of step shown in step-by-step mode
   const [done, setDone] = useState(false);
-  if (run !== null) return <Stepper g={g} start={run} onClose={(finished) => (setRun(null), finished && setDone(true))} />;
+  if (run !== null) return <Stepper g={g} start={run} onClose={(finished) => (setRun(null), finished && (setDone(true), setTimeout(() => maybeShowInterstitial(), 900)))} />;
 
   return (
     <Screen title={g.title} onBack={onBack}>

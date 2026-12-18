@@ -1,7 +1,7 @@
 import React from 'react';
 import { Share, Linking } from 'react-native';
 import { C, Screen, Card, Label, Row } from '../ui';
-import { AdBanner } from '../ads';
+import { AdNative } from '../ads';
 
 const PLAY = 'https://play.google.com/store/apps/details?id=app.huda.quran';
 
@@ -27,7 +27,7 @@ export default function More({ push, setTab }) {
         <Row icon="star" iconColor={C.amber} iconBg={C.amberSoft} title="Rate Huda" sub="It helps others find the app" onPress={() => Linking.openURL(PLAY).catch(() => {})} />
         <Row icon="mail" title="Contact and feedback" sub="sufyansadiq2008@gmail.com" onPress={() => Linking.openURL('mailto:sufyansadiq2008@gmail.com?subject=Huda%20feedback').catch(() => {})} last />
       </Card>
-      <AdBanner />
+      <AdNative />
     </Screen>
   );
 }

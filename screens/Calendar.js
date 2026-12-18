@@ -4,7 +4,6 @@ import { Feather } from '@expo/vector-icons';
 import { C, F, NUM, Screen, Card, Label } from '../ui';
 import { hijriMonth, upcoming, MONTH_NOTES, monthSource, addDaysDate } from '../calendar';
 import { arabicNumber } from '../quran';
-import { AdBanner } from '../ads';
 
 const KIND = {
   eid: { color: '#C9952F', bg: '#C9952F', fg: '#fff', label: 'Eid' },
@@ -134,7 +133,6 @@ export default function Calendar({ s, now, onBack }) {
       <Text style={{ fontFamily: F.r, fontSize: 12, color: C.faint, textAlign: 'center', marginTop: 8, lineHeight: 18, marginHorizontal: 8 }}>
         Only occasions established in the Quran and authentic Sunnah are shown. Dates follow the Umm al-Qura calendar; your local moon sighting may differ by a day. Adjust it in Settings.
       </Text>
-      <AdBanner />
     </Screen>
   );
 }

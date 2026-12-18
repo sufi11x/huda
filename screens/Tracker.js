@@ -8,7 +8,6 @@ import { SURAHS } from '../quran';
 import { addDays, trimLog } from '../store';
 import { prayerPatch, STATUS, prayedCount, prayerStreak, lastDays, monthStats, readStreak, khatmStatus, todayKey } from '../habits';
 import { globalIndex } from '../quran';
-import { AdBanner } from '../ads';
 
 const shortDay = (key) => {
   const [y, m, d] = key.split('-').map(Number);
@@ -290,7 +289,6 @@ export default function Tracker(props) {
         style={{ marginBottom: 12 }}
       />
       {tab === 'prayers' ? <Prayers {...props} /> : <QuranHabit {...props} />}
-      <AdBanner />
     </Screen>
   );
 }

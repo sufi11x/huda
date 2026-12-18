@@ -6,6 +6,7 @@ import { C, F, NUM, Screen, Card, Hint, Hero, LiveDot, Tap, shadow } from '../ui
 import { current, hijri, fmtTime, fmtDate, untilText, endOf, PRAYERS, SALAH, LABEL, ARABIC, METHODS, nameOf, arabicOf, isFriday } from '../prayer';
 import { FridayCard } from './Friday';
 import { RamadanCard } from './Ramadan';
+import { AdNative } from '../ads';
 import { surah, SURAHS } from '../quran';
 import { prayedCount, todayKey, prayerPatch, STATUS } from '../habits';
 import { hadithOfDay } from './Hadith';
@@ -314,6 +315,7 @@ export default function Home({ s, cfg, now, push, setTab, update }) {
 
       {/* daily inspiration: swipe between Ayah and Hadith of the day */}
       <Inspiration ayah={ayah} hd={hd} push={push} />
+      <AdNative style={{ marginBottom: 6 }} />
     </Screen>
   );
 }
