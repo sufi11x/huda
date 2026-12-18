@@ -1,0 +1,65 @@
+ok after: start
+ok after: Begin
+ok after: Choose a city instead
+ok after: EDIT:
+ok after: Karachi*
+ok after: Not now
+ok after: Worship
+ok after: Trackers
+not found: On time
+ok after: back
+not found: 99 Names
+not found: Ar-Rahman
+ok after: back
+ok after: back
+not found: Hadith
+not found: 40 Nawawi
+ok after: back
+not found: Duas
+not found: Travel
+ok after: back
+ok after: back
+not found: Evening adhkar
+not found: 1 of*
+not found: 1 of*
+ok after: back
+not found: Learn Prayer
+not found: Start step by step
+not found: Next step
+not found: Next step
+ok after: back
+ok after: back
+not found: Tasbih
+not found: Tap to count*
+ok after: back
+not found: Quran
+not found: Mushaf view
+ok after: mushaf swipe
+ok after: back
+not found: Al-Faatiha
+not found: Tafsir
+ok after: back
+ok after: back
+not found: Search ayahs
+ok after: search
+ok after: back
+not found: More
+not found: Settings
+not found: Large
+not found: Largest
+not found: Sources and credits
+ok after: back
+ok after: back
+not found: Today
+not found: Other days
+ok after: back
+ok after: Today
+ok after: home ad
+ok after: More
+ok after: more ad
+ok after: Zakat and sadaqah
+ok after: back
+ok after: interstitial
+ok after: back
+ok after: after interstitial
+finished
