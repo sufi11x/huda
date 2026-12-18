@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable, Share } from 'react-native';
+import { View, Text, Pressable, Share, Linking } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { C, F, NUM, Screen, Card, Label, Segmented, fs } from '../ui';
 import { DAILY_HADITH, NAWAWI_TITLES } from '../data/hadith';
@@ -50,6 +50,19 @@ export default function Hadith({ onBack }) {
         <Card>
           <Text style={{ fontFamily: F.a, fontSize: fs(22), lineHeight: fs(44), color: C.text, textAlign: 'right', writingDirection: 'rtl' }}>{text}</Text>
         </Card>
+        <Pressable
+          onPress={() => Linking.openURL(`https://sunnah.com/${open.book === 'nawawi' ? 'nawawi40' : 'qudsi40'}:${open.i + 1}`).catch(() => {})}
+          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.primarySoft, borderRadius: 16, padding: 14, marginBottom: 14, opacity: pressed ? 0.8 : 1 })}
+        >
+          <Feather name="globe" size={18} color={C.primary} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontFamily: F.s, fontSize: 14.5, color: C.primary }}>Read in English on Sunnah.com</Text>
+            <Text style={{ fontFamily: F.r, fontSize: 12, color: C.sub, marginTop: 1 }}>
+              Translation and reference for {open.book === 'nawawi' ? `Nawawi ${open.i + 1}` : `Hadith Qudsi ${open.i + 1}`}
+            </Text>
+          </View>
+          <Feather name="external-link" size={16} color={C.primary} />
+        </Pressable>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Pressable disabled={open.i === 0} onPress={() => setOpen({ ...open, i: open.i - 1 })} style={{ flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: 14, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, opacity: open.i === 0 ? 0.4 : 1 }}>
             <Text style={{ fontFamily: F.s, color: C.text }}>Previous</Text>
@@ -99,8 +112,8 @@ export default function Hadith({ onBack }) {
         <>
           <Text style={{ fontFamily: F.r, fontSize: 13, color: C.sub, marginHorizontal: 6, marginBottom: 10, lineHeight: 19 }}>
             {tab === 'nawawi'
-              ? 'Imam an-Nawawi’s collection of the core hadith of the religion, in the original Arabic.'
-              : 'Hadith in which the Prophet ﷺ relates the words of Allah, in the original Arabic.'}
+              ? 'Imam an-Nawawi’s collection of the core hadith of the religion, in the original Arabic. Open any hadith for its English translation on Sunnah.com.'
+              : 'Hadith in which the Prophet ﷺ relates the words of Allah, in the original Arabic. Open any hadith for its English translation on Sunnah.com.'}
           </Text>
           <BookList book={tab} onOpen={(i) => setOpen({ book: tab, i })} />
         </>
