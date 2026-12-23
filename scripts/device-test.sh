@@ -4,7 +4,7 @@
 set -x
 mkdir -p out
 APK=android/app/build/outputs/apk/release/app-release.apk
-PKG=app.huda.quran
+PKG=com.bluecrestlabs.huda
 adb install -r -g "$APK"
 adb shell pm grant $PKG android.permission.ACCESS_FINE_LOCATION || true
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true

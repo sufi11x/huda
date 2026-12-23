@@ -13,7 +13,7 @@
       "backgroundColor": "#1D6B56"
     },
     "android": {
-      "package": "app.huda.quran",
+      "package": "com.bluecrestlabs.huda",
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",

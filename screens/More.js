@@ -3,7 +3,7 @@ import { Share, Linking } from 'react-native';
 import { C, Screen, Card, Label, Row } from '../ui';
 import { AdNative } from '../ads';
 
-const PLAY = 'https://play.google.com/store/apps/details?id=app.huda.quran';
+const PLAY = 'https://play.google.com/store/apps/details?id=com.bluecrestlabs.huda';
 
 export default function More({ push, setTab }) {
   return (
